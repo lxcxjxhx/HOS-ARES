@@ -18,6 +18,12 @@ from pathlib import Path
 from typing import Any, Sequence
 
 ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+if str(ROOT / "scripts") not in sys.path:
+    sys.path.insert(0, str(ROOT / "scripts"))
+from demo_media import find_ffmpeg, probe_duration  # noqa: E402
+
 SEP = chr(0x2F)
 OUT = ROOT / "out" / "demo"
 CARDS = OUT / "cards"
@@ -47,7 +53,8 @@ SEGMENTS: list[dict[str, Any]] = [
      "title": "02 · 终端", "sub": "",            # 幕数同样由 _counts() 填
 
      "bullets": ["run：给目标，跑完给交付物", "agent：一条指令一次动作，可恢复",
-                 "platform：多资产 + 审批阻断 + 审计节"]},
+                 "platform：多资产 + 审批阻断 + 审计节",
+                 "全功能：权限 / 审批 / 证据 / 容器隔离实际断言"]},
     {"kind": "video", "id": "terminal", "path": OUT / "terminal" / "terminal-tour.mp4"},
     {"kind": "card", "id": "outro", "duration": 2.5,
      "title": "复现", "sub": "一条命令",
@@ -163,8 +170,11 @@ def _png_to_clip(png: Path, duration: float, target: Path) -> Path:
     放在输入前会被解释成"读输入多久"，单图输入直接报错退出。
     """
     target.parent.mkdir(parents=True, exist_ok=True)
+    ffmpeg = find_ffmpeg()
+    if not ffmpeg:
+        raise RuntimeError("缺 ffmpeg")
     subprocess.run([
-        "ffmpeg", "-y", "-loglevel", "error",
+        ffmpeg, "-y", "-loglevel", "error",
         "-loop", "1", "-framerate", str(FPS), "-i", str(png),
         "-t", f"{duration}",
         "-vf", f"scale={W}:{H},format=yuv420p", "-r", str(FPS),
@@ -174,22 +184,20 @@ def _png_to_clip(png: Path, duration: float, target: Path) -> Path:
 
 
 def _probe_duration(path: Path) -> float:
-    out = subprocess.run(
-        ["ffprobe", "-v", "error", "-show_entries", "format=duration",
-         "-of", "default=nw=1:nk=1", str(path)],
-        capture_output=True, text=True, check=True,
-    ).stdout.strip()
-    return float(out or 0)
+    return probe_duration(path)
 
 
 def _compose(clips: Sequence[Path], target: Path) -> Path:
+    ffmpeg = find_ffmpeg()
+    if not ffmpeg:
+        raise RuntimeError("缺 ffmpeg")
     listing = OUT / "tour-concat.txt"
     lines: list[str] = []
     for clip in clips:
         lines.append(f"file '{clip.as_posix()}'")
     listing.write_text("\n".join(lines) + "\n", encoding="utf-8")
     subprocess.run([
-        "ffmpeg", "-y", "-loglevel", "error",
+        ffmpeg, "-y", "-loglevel", "error",
         "-f", "concat", "-safe", "0", "-i", str(listing),
         "-vf", f"scale={W}:{H},format=yuv420p", "-r", str(FPS),
         "-c:v", "libx264", "-pix_fmt", "yuv420p", str(target),
@@ -255,7 +263,7 @@ def main(argv: list[str] | None = None) -> int:
         print("重出：python scripts/demo/build_tour.py")
         return 1
 
-    if not shutil.which("ffmpeg"):
+    if not find_ffmpeg():
         raise RuntimeError("缺 ffmpeg")
 
     # 卡片文案按素材实测填（B271）：页数/幕数从 manifest 读，读不到就不写数字

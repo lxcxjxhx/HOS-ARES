@@ -11,7 +11,7 @@ python scripts/demo/build_tour.py   # 素材已在时只合成
 
 | 文件 | 内容 |
 |---|---|
-| `out/demo/hos-ares-tour.mp4` | **成片** 1280×720 / 62.9s / 6 段 |
+| `out/demo/hos-ares-tour.mp4` | **成片** 1280×720 / 67.77s / 6 段 |
 | `out/demo/cards/*.png` | 片头 / 章节 / 片尾卡片 |
 | `out/demo/tour-manifest.json` | 段落表 + 预期时长（机器可判） |
 
@@ -22,11 +22,11 @@ python scripts/demo/build_tour.py   # 素材已在时只合成
 | 1 | `intro` | 2.5s | HOS-ARES · 三支柱 |
 | 2 | `ch-console` | 1.5s | 01 · 控制台（11 个只读页） |
 | 3 | `console` | 30.03s | B65 素材：真浏览器走 11 页 |
-| 4 | `ch-terminal` | 1.5s | 02 · 五幕终端 |
-| 5 | `terminal` | 24.87s | B69 素材：run / agent / platform / profile / chat（五幕） |
+| 4 | `ch-terminal` | 1.5s | 02 · 六幕终端 |
+| 5 | `terminal` | 29.73s | B69/B621 素材：run / agent / platform / profile / chat / features（六幕） |
 | 6 | `outro` | 2.5s | 复现命令 + 证据位置 |
 
-六段之和 = 62.90s，成片实测 62.9s（判据 C 要求误差 <1.5s）。（B270 更新：控制台与终端两段素材分别长到 30.03s / 24.87s，旧文的总长已经对不上，判据 C 按旧数字其实是过不了的。）
+六段之和 = 67.76s，成片实测 67.77s（判据 C 要求误差 <1.5s；B621 新增全功能模块实际断言幕，控制台与终端素材实测为 30.03s / 29.73s）。
 
 ![片头](out/demo/cards/intro.png)
 
@@ -34,9 +34,9 @@ python scripts/demo/build_tour.py   # 素材已在时只合成
 
 | # | 判据 | 结果 |
 |---|---|---|
-| A | ≥40s、1280×720、H.264 | ✅ 62.9s |
+| A | ≥40s、1280×720、H.264 | ✅ 67.77s |
 | B | 片头 + 3 张章节卡都在 | ✅ 6 段齐全 |
-| C | 成片 ≈ 各段之和（<1.5s） | ✅ 62.90 vs 62.90 |
+| C | 成片 ≈ 各段之和（<1.5s） | ✅ 67.76 vs 67.77 |
 | D | `make demo-record` 可重跑出同样结构 | ✅ 段落序列固定 |
 | E | 只连环回，不下载素材 | ✅ 素材全本地生成 |
 
@@ -64,8 +64,9 @@ pytest tests/unit/test_tour_build.py -q  → 7 passed
 
 ## 前置条件
 
-- `ffmpeg` / `ffprobe` 在 PATH
-- `pip install playwright && playwright install chromium`
+- `ffmpeg` 在 PATH，或安装 `imageio-ffmpeg`（缺 `ffprobe` 时脚本用 `ffmpeg -i` 解析时长）
+- `pip install playwright && playwright install chromium`（也可用系统 Edge/Chrome）
 - 控制台录制需要 `uvicorn`（已在依赖里）
+- `features` 幕需要可用容器档执行体（本机为 WSL podman），否则脚本如实报 FAIL，不伪造通过
 
 缺任一条件时 `build_tour.py` 会报出缺什么，而不是静默失败。

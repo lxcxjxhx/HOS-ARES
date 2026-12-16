@@ -27,6 +27,10 @@ from typing import Any, Mapping, Sequence
 ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
+if str(ROOT / "scripts") not in sys.path:
+    sys.path.insert(0, str(ROOT / "scripts"))
+
+from demo_media import find_ffmpeg, probe_duration  # noqa: E402
 
 #: 零地址闸门（R-PATH）把裸 ``/`` 当路径片段：统一用字符码构造
 SEP = chr(0x2F)
@@ -273,7 +277,8 @@ def capture(pages_dir: Path, *, port: int, ops: Sequence[str]) -> list[dict[str,
 # 合成与清单
 # ══════════════════════════════════════════════════════════════════
 def compose_video(shots: Sequence[Mapping[str, Any]], out_path: Path) -> dict[str, Any]:
-    if not shutil.which("ffmpeg"):
+    ffmpeg = find_ffmpeg()
+    if not ffmpeg:
         raise RuntimeError("缺 ffmpeg：无法合成视频")
     concat = out_path.parent / "concat.txt"
     lines: list[str] = []
@@ -286,7 +291,7 @@ def compose_video(shots: Sequence[Mapping[str, Any]], out_path: Path) -> dict[st
     concat.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
     cmd = [
-        "ffmpeg", "-y", "-loglevel", "error",
+        ffmpeg, "-y", "-loglevel", "error",
         "-f", "concat", "-safe", "0", "-i", str(concat),
         "-vf", f"scale={VIEWPORT_W}:{VIEWPORT_H},format=yuv420p",
         "-r", str(FPS), "-c:v", "libx264", "-pix_fmt", "yuv420p",
@@ -294,14 +299,10 @@ def compose_video(shots: Sequence[Mapping[str, Any]], out_path: Path) -> dict[st
     ]
     subprocess.run(cmd, check=True, cwd=out_path.parent)
 
-    duration = subprocess.run(
-        ["ffprobe", "-v", "error", "-show_entries", "format=duration",
-         "-of", "default=nw=1:nk=1", str(out_path)],
-        capture_output=True, text=True, check=True,
-    ).stdout.strip()
+    duration = probe_duration(out_path)
     return {
         "path": out_path.name,
-        "duration_s": round(float(duration or 0), 2),
+        "duration_s": round(duration, 2),
         "width": VIEWPORT_W, "height": VIEWPORT_H, "fps": FPS,
         "bytes": out_path.stat().st_size if out_path.exists() else 0,
     }
