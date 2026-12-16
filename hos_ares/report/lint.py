@@ -155,6 +155,20 @@ def build_manifest(*, markdown: str, sarif: dict[str, Any], js: dict[str, Any],
     return {**body, "manifest_sha256": _sha(dumps_artifact(body))}
 
 
+def build_platform_manifest(*, markdown: str, assets: int, generated: str) -> dict[str, Any]:
+    """平台汇总报告清单（B627）：与单资产 manifest 同形，sections 只有 markdown。"""
+    md_sha = _sha(markdown)
+    body = {
+        "version": 1,
+        "sections": {"markdown": md_sha},
+        "files": {"platform-report.md": md_sha},
+        "report_sha256": md_sha,
+        "assets": assets,
+        "generated": generated,
+    }
+    return {**body, "manifest_sha256": _sha(dumps_artifact(body))}
+
+
 def verify_manifest_self(manifest: Mapping[str, Any]) -> bool:
     """核清单自哈希；没有该字段的旧清单返回 True（不因此判红）。"""
     want = manifest.get("manifest_sha256")
@@ -195,6 +209,7 @@ def quality_score(findings: list[FindingView], *, hits: list[LintHit],
 __all__ = [
     "LintHit",
     "build_manifest",
+    "build_platform_manifest",
     "lint_report",
     "lint_text",
     "lint_wording",
