@@ -1,8 +1,8 @@
 # HOS-ARES 状态总账
 
-> **最后更新**：2026-11-26（账本 543 批）。这份文件不带日期后缀——它随仓库一起演进，历史快照看 git log 或 `docs/delivery/final-acceptance-*.md`。
+> **最后更新**：2026-12-15（账本 614 批）。这份文件不带日期后缀——它随仓库一起演进，历史快照看 git log 或 `docs/delivery/final-acceptance-*.md`。
 
-一句话：**判定内核、三支柱、交付形态、界面与成片都已闭合且有证据；22 项对标 ✅20 / ◐1 / ❌0，剩下的一项要能访问外部目标。**
+一句话：**判定内核、三支柱、交付形态、界面与成片都已闭合且有证据；22 项对标 ✅22 / ◐0 / ❌0。**
 
 这份文件只写**能当场复核的数字**。每条都给了命令，跑一遍就能对上。
 
@@ -41,12 +41,12 @@
 
 ---
 
-## 2. 验收证据（2026-11-27 实测，数字全部当场复核）
+## 2. 验收证据（2026-12-15 实测，数字全部当场复核）
 
 ```
-tests/unit                       2183 项（collect 实测）
-tests/integration                 499 项（collect 实测）
-verify                             12 项   全绿（含 mypy / 五道 lint / 账本 / 结构）
+tests/unit                       2324 项（collect 实测）
+tests/integration                 528 项（collect 实测）
+verify                             13 项   全绿（含 mypy / mypy-tests / 各道 lint / 账本 / 结构）
 doctor                       21 ok / 0 fail / 4 skip
 hos-ares parity               22 项：green 22 / 未验 0 / red 0
 成片                   out/demo/hos-ares-tour.mp4 · 918,906 B
@@ -69,7 +69,7 @@ hos-ares parity               22 项：green 22 / 未验 0 / red 0
 一条命令复现闸门：
 
 ```bash
-python scripts/verify.py --quick-tests    # 12 项（含单测）
+python scripts/verify.py --quick-tests    # 13 项（含单测）
 ```
 
 **22/22 全绿**：E1 执行隔离首次验过。它不是"装了 docker"，而是
