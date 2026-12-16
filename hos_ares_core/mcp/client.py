@@ -158,7 +158,7 @@ class MCPClient:
         res = self._rpc("initialize", {
             "protocolVersion": PROTOCOL_VERSION,
             "capabilities": {},
-            "clientInfo": {"name": "hos-ares", "version": "0.1.0"},
+            "clientInfo": {"name": "hos-ares", "version": "0.5.0"},
         })
         self.protocol_version = str(res.get("protocolVersion") or "")
         info = res.get("serverInfo")

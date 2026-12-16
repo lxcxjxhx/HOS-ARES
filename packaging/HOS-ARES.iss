@@ -7,16 +7,16 @@
 ;   3) 装完的收尾页可以直接勾"立即打开"，省掉"装完了该点哪儿"的一步。
 ;
 ; 用法（CI 与本地一致）：
-;   ISCC.exe /DMyAppVersion=0.1.0 packaging\HOS-ARES.iss
+;   ISCC.exe /DMyAppVersion=0.5.0 packaging\HOS-ARES.iss
 ; 产物：packaging\out\HOS-ARES-Setup-<版本>.exe
 ;
 ; 本地验证用（无需管理员）：
-;   ISCC.exe /DMyAppVersion=0.1.0 /DMyPrivileges=lowest packaging\HOS-ARES.iss
+;   ISCC.exe /DMyAppVersion=0.5.0 /DMyPrivileges=lowest packaging\HOS-ARES.iss
 ;   → 装到 %LocalAppData%\HOS-ARES，可以静默装/静默卸地验一遍
 ;   这条**只用于验证安装机制**；交付物仍按默认（admin，装 Program Files）。
 
 #ifndef MyAppVersion
-  #define MyAppVersion "0.1.0"
+  #define MyAppVersion "0.5.0"
 #endif
 
 ;: 安装权限。默认 admin（交付口径，装 Program Files，`H33 §10.2` 建议 A 维持）。

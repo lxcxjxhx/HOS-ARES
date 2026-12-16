@@ -75,7 +75,7 @@ HOS-ARES.exe --no-browser           # 不自动开浏览器（无头/调试）
 ```bash
 pip install pyinstaller
 python -m PyInstaller packaging/HOS-ARES.spec --noconfirm      # dist/HOS-ARES.exe
-ISCC.exe /DMyAppVersion=0.1.0 packaging/HOS-ARES.iss           # packaging/out/HOS-ARES-Setup-*.exe
+ISCC.exe /DMyAppVersion=0.5.0 packaging/HOS-ARES.iss           # packaging/out/HOS-ARES-Setup-*.exe
 ```
 
 **验一遍安装包**（不需要管理员，约 80 秒）：
