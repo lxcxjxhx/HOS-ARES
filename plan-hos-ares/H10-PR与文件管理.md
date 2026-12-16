@@ -9,31 +9,26 @@
 
 ```
 HOS-ARES/
-├─ plan-hos-ares/                ★ 冻结（plan-v3.7）：判定内核规格 + B1–B34 账本
-│                                 只许 B44/B59 动两处：16 §4.1 断言行、check-plan.cjs 阈值
-├─ plan-hos-ares/               ★ 本包（plan-hos-v1.0）：总规划 H00–H10 + 自检
-├─ plan-hos-ares-ui/             ✗ 已撤销（内容并入 H06/H07，目录不保留）
-├─ hos_ares_core/sandbox/        ☆ 新（B45）：runner / backend / policy
-├─ hos_ares_core/render/         ☆ 新（B46）：浏览器执行体（归一化 + 证据）
-├─ hos_ares_core/blackboard.py   ← B51/B57 扩展（不是重写）
-├─ hos_ares_core/context.py      ← B52 扩展
-├─ hos_ares_core/tools/surface.py ☆ 新（B47）：唯一工具面
-├─ hos_ares_core/agents/orchestrator.py ← B49 扩展（三段式 role 不改）
-├─ playbooks/                   ☆ 新（B50）：三个 yaml 资产
-├─ hos_ares_cli/tui.py           ☆ 新（B56）
-├─ hos_ares_cli/cmd_console.py   ☆ 新（B37）
-├─ web/loader.py                ☆ 新（B37）
-├─ web/console.py               ← B35/B36/B40/B54
-├─ web/static/index.html        ← B38–B42（单文件 ≤700 行）
-├─ web/static/__baselines__/    ☆ 新：文本快照基线
-├─ scripts/ui/                  ☆ 新：contrast/a11y 检查
-├─ tests/unit/test_ui_*.py      ☆ 新
-├─ tests/integration/test_{sandbox_isolation,browser_render}.py ☆ 新
-├─ Makefile                     追加目标，不改已有目标语义
-└─ .hos-ares/batches.jsonl       append-only，每批一行
+├─ plan-hos-legacy/              ★ 冻结（plan-v3.9）：判定内核规格 + B1–B34 账本
+│                                 自带 _verify-manifest.cjs；只按 H10 例外改
+├─ plan-hos-ares/                ★ 活动规划包：H00–H33 + check-plan.cjs + MANIFEST.md
+├─ hos_ares_core/                判定/发现/执行/审批/证据/沙箱/插件等核心模块
+├─ hos_ares_cli/ hos_ares/       CLI 与报告层
+├─ hos_ares_contract/ hos_ares_oracles/ 契约解析与 oracle
+├─ web/ worker/                  控制台与后台执行
+├─ playbooks/ profiles/ sandbox/ 可配置资产与隔离定义
+├─ scripts/                      验证、审计、lint、度量脚本（verify.py 为唯一闸门清单）
+├─ tests/unit|integration|routes|lab|fixtures 测试分层
+├─ docs/delivery/                状态总账、交付与观测文档
+├─ .hos-ares/batches.jsonl       append-only，每批一行
+└─ .github/                      CI 与 PR/Issue 模板
 ```
 
-**冻结规则的四种例外**（其余一律不许动 `plan-hos-ares/`）：
+**本地产物不入库**（由 `.gitignore` 拦截）：`out/`、`dist/`、`build/`、`packaging/out/`、
+`vendor/`、`samples/`、`.venv/`、`.codegraph/`、`.mypy_cache/`、`.pytest_cache/`、`.ruff_cache/`、`ci*.txt`。
+运行产物放 `out/<batch>/`；发布包由 CI 从 tag 构建后附到 GitHub Release，不提交二进制。
+
+**冻结规则的四种例外**（其余一律不许动 `plan-hos-legacy/`）：
 
 | 例外 | 谁批准 | 附带要求 |
 |---|---|---|
@@ -48,12 +43,14 @@ HOS-ARES/
 
 | 项 | 约定 |
 |---|---|
-| 基线 | `main`（`origin/main` 已同步；若再次领先，先 `git push origin main`） |
-| 分支名 | `b<NN>/<slug>`：`b45/sandbox-isolation`、`b50/playbooks`；方案包用 `plan/hos-v1.0` |
-| 一分支一批 | 禁止一分支两批（`B45+B46` 也要拆） |
-| 提交前缀 | `feat(<face>):` / `fix(<face>):` / `test(<face>):` / `docs(plan):` / `chore(<face>):`，`<face>` ∈ `ui|exec|platform|workbench|kernel` |
+| 基线 | `main`（开始新节点前先 `git fetch origin --prune`，从 `origin/main` 开分支） |
+| 分支名 | `b<NNN>/<slug>`：如 `b616/approval-persistence`、`b617/file-management` |
+| 一分支一批 | 禁止在已开 PR 的分支上继续追加下一节点；每个节点独立分支、独立 PR，base 必须是 `main` |
+| 合并方式 | PR 的 checks 全绿后 squash 合并；合并后删除本地与远端分支，再拉取最新 `main` |
+| 提交前缀 | `feat(<scope>):` / `fix(<scope>):` / `test(<scope>):` / `docs(<scope>):` / `chore(<scope>):` |
 | 提交正文 | 必带判据结论（通过/未通过/未验）+ 判据命令 |
-| 禁止 | `--no-verify`、直推 main、force push 已评审分支 |
+| 禁止 | `--no-verify`、直推 main、force push 已评审分支、堆叠 PR（详情见 `CONTRIBUTING.md`） |
+| 文件范围 | 一个 PR 同时写清改动文件；运行产物、缓存、日志只落 `out/`，不加入暂存区 |
 
 ---
 
@@ -101,12 +98,16 @@ curl -s -o /dev/null -w "%{http_code}\n" -X POST http://127.0.0.1:8099/ui/findin
 | 产物 | 落位 | 入库 | 上限 |
 |---|---|---|---|
 | 方案（本包） | `plan-hos-ares/*.md` | ✅ | 单篇 ≤ 40KB |
+| 冻结规格 | `plan-hos-legacy/*.md` | ✅（冻结） | 改后重生成旧包 MANIFEST |
 | Playbook | `playbooks/*.yaml` | ✅ | 20KB/个 |
 | 快照基线 | `web/static/__baselines__/*.txt` | ✅ | 200KB/个 |
-| 检查脚本 | `scripts/ui/*.py` | ✅ | 无第三方依赖 |
+| 检查脚本 | `scripts/**/*.py` | ✅ | 无第三方依赖 |
 | 容器镜像定义 | `sandbox/`（Dockerfile 等） | ✅ | **不含地址** |
 | 本批 raw 输出 | `out/<batch>/*` | ❌（gitignore） | — |
-| 截图（人工） | 贴 PR | ❌ | — |
+| 构建/安装包 | `dist/`、`build/`、`packaging/out/` | ❌（CI 生成） | — |
+| 发布产物 | GitHub Release assets（tag 构建） | ❌（不入库） | 只在 Release 附上 |
+| 缓存/索引 | `.venv/`、`.mypy_cache/`、`.pytest_cache/`、`.ruff_cache/`、`.codegraph/` | ❌（gitignore） | — |
+| 截图（人工） | 贴 PR 或放 `out/` | ❌ | — |
 | 账本 | `.hos-ares/batches.jsonl` | ✅ append-only | — |
 
 ---
@@ -150,7 +151,7 @@ curl -s -o /dev/null -w "%{http_code}\n" -X POST http://127.0.0.1:8099/ui/findin
 
 | 类型 | 已用 | 本包新增 | 规则 |
 |---|---|---|---|
-| 批次 | B1–B34 | **B35–B59** | 全局唯一，续最大号 |
+| 批次 | B1–B34 | **B35 起连续递增** | 全局唯一，续账本最大号；原 25 批是初始计划 |
 | 断言 | A1–A12 | **A13–A20** | 对外只讲这 8 条 |
 | 红线 | D1–D4 | **H1–H4** | 面级红线 |
 | 决策 | D-01–D-10 | **D-H-01–D-H-08** | 前缀区分 |
@@ -162,25 +163,42 @@ curl -s -o /dev/null -w "%{http_code}\n" -X POST http://127.0.0.1:8099/ui/findin
 ## 9. 一次完整流程
 
 ```bash
-# 0 基线同步（仅当本地领先）
-git push origin main
-
-# 1 开分支
-git switch -c b45/sandbox-isolation main
-
-# 2 做活 + 跑门
-python -m pytest tests/integration/test_sandbox_isolation.py -q
-make exec-isolation
-node plan-hos-ares/check-plan.cjs
-
-# 3 账本 append → 提交
-git add hos_ares_core/sandbox tests/integration/test_sandbox_isolation.py Makefile .hos-ares/batches.jsonl
-git commit -m "feat(exec): 容器隔离执行" -m "判据A-E 见 H07 B45；podman 未测记未验"
-
-# 4 推 + PR
-git push -u origin b45/sandbox-isolation
-gh pr create --base main --title "b45: 容器隔离执行" --body-file .github/pull_request_template_exec.md
-
-# 5 合并后
+# 0 基线同步
+git fetch origin --prune
 git switch main && git pull --ff-only
+
+# 1 开独立分支
+git switch -c bNNN/slug main
+
+# 2 做活 + 本地测试 + 账本 append + 状态数字复核
+
+# 3 闸门与提交（正文带判据结论）
+python scripts/verify.py
+git add <exact-files>
+git commit -m "fix(<scope>): <问题描述>" -m "判据与命令见账本 BNNN"
+
+# 4 推 + PR（base 必须是 main）
+git push -u origin bNNN/slug
+gh pr create --base main --head bNNN/slug --title "<标题>" --body-file out/prNNN-body.md
+
+# 5 等 checks 全绿后合并并清理
+gh pr checks <PR号> --watch
+gh pr merge <PR号> --squash --delete-branch
+git switch main && git pull --ff-only
+git branch -D bNNN/slug
+git fetch origin --prune
 ```
+
+---
+
+## 10. 分支与产物清理（B617 收口）
+
+清理分支前必须满足以下 **任一** 机械判据，且该分支没有对应的 open PR：
+
+1. `git merge-base --is-ancestor <branch-sha> origin/main` 为真（已进入主干历史）；
+2. 分支 tip 等于某个已合并 PR 的 `headRefOid`（squash merge 后的等价校验）。
+
+不满足以上判据的分支保留为备查，不按“看起来很旧”删除。清理后执行 `git fetch origin --prune`，
+使远端引用与 GitHub 一致。本地缓存、日志、构建目录按 `§5` 的落位表处理；移动或删除前先确认绝对路径位于本仓库内。
+
+当前仓库在 B617 已完成一次安全清理：55 个已合并本地分支、64 个已合并远端分支按上述判据删除（`b615/route-cache-bounds` 已随 PR #253 合并由 GitHub 自动删除）；未满足判据的分支保留。`plan-hos-legacy/` 与 `plan-hos-ares/` 各自保留独立 MANIFEST 校验。
