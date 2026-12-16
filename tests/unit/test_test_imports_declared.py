@@ -47,7 +47,7 @@ OWN_MODULES = frozenset(
 #: `scripts/` 下被测试直接 import 的模块（`sys.path` 注入）
 SCRIPT_MODULES = frozenset(
     "dead_exports ledger_check ledger_open lock_sync measure_recall measure_discovery "
-    "negative_samples netimports nodata_stub noroute policy_check run_bench spec_drift "
+    "negative_samples netimports nodata_stub noroute policy_check release_check run_bench spec_drift "
     "ui_zero_address verify act_cmd console type_debt type_debt_tests".split()
 )
 
