@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hos-ares.invalid/contracts/approval-record-v1.schema.json",
+  "title": "hos-ares.approval-record/v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "task_id",
+    "action_class",
+    "impact_json",
+    "state",
+    "requested_at",
+    "decided_at",
+    "decided_by",
+    "reason"
+  ],
+  "properties": {
+    "id": { "type": "string", "minLength": 1 },
+    "task_id": { "type": "string" },
+    "action_class": { "type": "string", "minLength": 1 },
+    "impact_json": { "type": "string" },
+    "state": { "enum": ["PENDING", "APPROVED", "REJECTED", "EXPIRED"] },
+    "requested_at": { "type": "integer" },
+    "decided_at": { "type": ["integer", "null"] },
+    "decided_by": { "type": ["string", "null"] },
+    "reason": { "type": ["string", "null"] }
+  }
+}

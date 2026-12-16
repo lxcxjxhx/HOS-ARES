@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hos-ares.invalid/contracts/cli-coverage-v1.schema.json",
+  "title": "hos-ares coverage --json / v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "denominator",
+    "cases_total",
+    "covered",
+    "uncovered",
+    "missing_impl",
+    "unknown_in_cases",
+    "outside_spec",
+    "unreachable",
+    "discoverable",
+    "contract_dropped",
+    "rows",
+    "by_tag"
+  ],
+  "properties": {
+    "denominator": { "type": "integer", "minimum": 0 },
+    "cases_total": { "type": "integer", "minimum": 0 },
+    "covered": { "type": "integer", "minimum": 0 },
+    "uncovered": { "type": "array", "items": { "type": "string" } },
+    "missing_impl": { "type": "array", "items": { "type": "string" } },
+    "unknown_in_cases": { "type": "array", "items": { "type": "string" } },
+    "outside_spec": { "type": "array", "items": { "type": "string" } },
+    "unreachable": { "type": "array", "items": { "type": "string" } },
+    "discoverable": { "type": "array", "items": { "type": "string" } },
+    "contract_dropped": { "type": "array", "items": { "type": "string" } },
+    "rows": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["oracle", "cases", "selector_tags", "tags_str", "cwe", "impact", "covered"],
+        "properties": {
+          "oracle": { "type": "string" },
+          "cases": { "type": "integer", "minimum": 0 },
+          "selector_tags": { "type": "array", "items": { "type": "string" } },
+          "tags_str": { "type": "string" },
+          "cwe": { "type": "string" },
+          "impact": { "type": "string" },
+          "covered": { "type": "boolean" }
+        }
+      }
+    },
+    "by_tag": {
+      "type": "object",
+      "additionalProperties": { "type": "integer", "minimum": 0 }
+    }
+  }
+}

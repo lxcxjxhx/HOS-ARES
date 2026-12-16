@@ -100,3 +100,55 @@ def test_doctor_cli_json_matches_frozen_schema() -> None:
     payload: Any = json.loads(proc.stdout)
     _validate(_schema("cli-doctor-v1.schema.json"), payload)
     assert payload["exit"] in (0, 1)
+
+
+def test_approval_record_matches_frozen_schema(tmp_path: Path) -> None:
+    from hos_ares_core.blackboard import EventLog
+    from hos_ares_core.guard.approval import ApprovalGate, ApprovalRequired
+    from hos_ares_core.store import Store
+
+    store = Store(str(tmp_path / "approval.db")).init()
+    gate = ApprovalGate.from_spec(
+        [{"action_class": "scope_expand"}], ttl_s=3600,
+        store=store, events=EventLog(store), task_id="T-CONTRACT",
+    )
+    try:
+        gate.require("scope_expand", now=100, impact={"target": "ASSET"})
+    except ApprovalRequired:
+        pass
+    row = store.conn.execute(
+        "SELECT id, task_id, action_class, impact_json, state, requested_at,"
+        " decided_at, decided_by, reason FROM approvals"
+    ).fetchone()
+    assert row is not None
+    payload: dict[str, Any] = {key: row[key] for key in row.keys()}
+    _validate(_schema("approval-record-v1.schema.json"), payload)
+
+
+def test_replay_json_matches_frozen_schema(tmp_path: Path) -> None:
+    from hos_ares_cli.cmd_replay import main as replay_main
+    from hos_ares_core.evidence import save_capsule, seal_capsule_doc
+
+    path = save_capsule(seal_capsule_doc(capsule()), tmp_path / "caps")
+    rc = replay_main(["--capsule", str(path), "--mode", "offline", "--out", str(tmp_path / "out")])
+    payload: Any = json.loads((tmp_path / "out" / "replay.json").read_text(encoding="utf-8"))
+    _validate(_schema("replay-v1.schema.json"), payload)
+    assert rc == 0
+
+
+def test_parity_cli_json_matches_frozen_schema(tmp_path: Path) -> None:
+    from hos_ares_cli import cmd_parity
+
+    out = tmp_path / "parity.json"
+    rc = cmd_parity.main(["--json", "--out", str(out)])
+    payload: Any = json.loads(out.read_text(encoding="utf-8"))
+    _validate(_schema("cli-parity-v1.schema.json"), payload)
+    assert payload["total"] == 22
+    assert rc in (0, 1)
+
+
+def test_coverage_cli_json_matches_frozen_schema() -> None:
+    from hos_ares_cli.cmd_coverage import build_report
+
+    payload: Any = build_report([])
+    _validate(_schema("cli-coverage-v1.schema.json"), payload)

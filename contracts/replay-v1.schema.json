@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hos-ares.invalid/contracts/replay-v1.schema.json",
+  "title": "hos-ares.replay/v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["capsule", "mode", "state", "reason", "meaning", "fingerprint", "would_send"],
+  "properties": {
+    "capsule": { "type": "string" },
+    "mode": { "enum": ["live", "dry", "offline"] },
+    "state": { "type": "string" },
+    "reason": { "type": "string" },
+    "meaning": { "type": "string" },
+    "fingerprint": {
+      "type": "object",
+      "additionalProperties": { "type": "boolean" }
+    },
+    "would_send": {
+      "type": "array",
+      "items": {
+        "type": "array",
+        "prefixItems": [
+          { "type": "integer" },
+          { "type": "string" },
+          { "type": "string" }
+        ],
+        "minItems": 3,
+        "maxItems": 3
+      }
+    }
+  }
+}
