@@ -1,6 +1,6 @@
 # HOS-ARES 状态总账
 
-> **最后更新**：2026-12-16（最新 B621；ledger-check 620 个唯一批次）。这份文件不带日期后缀——它随仓库一起演进，历史快照看 git log 或 `docs/delivery/final-acceptance-*.md`。
+> **最后更新**：2026-12-16（最新 B622；ledger-check 621 个唯一批次）。这份文件不带日期后缀——它随仓库一起演进，历史快照看 git log 或 `docs/delivery/final-acceptance-*.md`。
 
 一句话：**判定内核、三支柱、交付形态、界面与成片都已闭合且有证据；22 项对标 ✅22 / ◐0 / ❌0。**
 
@@ -37,7 +37,7 @@
 | wheel | `pip wheel .` → 231 文件，含 `hos_ares.{bench,doctor,report}` 全部子包 |
 | exe | `out/dist/HOS-ARES.exe` → 启动后 `/ui/app` 200 + `<title>` + `id="nav"` |
 | 安装包 | `make installer-check` → 装得上 / 装了能打开 / 卸得干净（**B539 本地可复核**，约 80 秒，无需管理员） |
-| 成片 | `out/demo/hos-ares-tour.mp4` 62.9s / 1280×720 / H.264 |
+| 成片 | `out/demo/hos-ares-tour.mp4` 67.77s / 1280×720 / H.264 |
 
 ---
 
@@ -49,7 +49,7 @@ tests/integration                 528 项（collect 实测）
 verify                             14 项   全绿（含 mypy / mypy-tests / 各道 lint / release / 账本 / 结构）
 doctor                       21 ok / 0 fail / 4 skip
 hos-ares parity               22 项：green 22 / 未验 0 / red 0
-成片                   out/demo/hos-ares-tour.mp4 · 918,906 B
+成片                   out/demo/hos-ares-tour.mp4 · 984,985 B
 ```
 
 **4 项 skip 逐条点名**（都是环境限制，不是产品缺陷）：
@@ -99,6 +99,13 @@ python scripts/verify.py --quick-tests    # 15 项（14 项闸门/冒烟 + 单�
 ---
 
 ## 4. 还剩什么
+
+### 重写门（先做旧版收口，再启动 Rust/Go）
+
+- **ADR-0001**：`docs/adr/0001-stabilize-python-before-rewrite.md` —— 先完成 Python 老版本 G0–G5 收口门。
+- **ADR-0002**：`docs/adr/0002-rewrite-language-choice.md` —— Rust/Go 语言与迁移策略为 Proposed，G6 前不做实现。
+- **H34**：`plan-hos-ares/H34-技术栈收口与重写门禁.md` —— 收口门、兼容性语料、strangler 迁移路径。
+- 当前优先顺序：v0.5.1 收口发布 → G3 合同/golden 冻结 → G6 兼容性语料 → 语言 spike。
 
 ### 需要你拍（14 条，全部在 `plan-hos-ares/H33-待裁规格事项.md`）
 
