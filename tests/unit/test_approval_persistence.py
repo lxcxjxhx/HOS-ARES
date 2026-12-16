@@ -6,6 +6,7 @@ A 落库 / B 事件 / C 自批留痕 / D 过期留痕 / E 只增不改。
 
 from __future__ import annotations
 
+import json
 import sqlite3
 
 import pytest
@@ -67,6 +68,37 @@ def test_decision_updates_same_row() -> None:
     assert rows[0]["state"] == "APPROVED"
     assert rows[0]["decided_by"] == "human"
     assert rows[0]["decided_at"] == 1010
+
+
+@pytest.mark.parametrize("approved", [True, False])
+def test_decision_preserves_requested_impact(approved: bool) -> None:
+    """审批人看到的申请影响不能在下决定时被清空。"""
+    gate, store = _gate()
+    with pytest.raises(ApprovalRequired):
+        gate.require("scope_expand", now=1000, impact={"target": "T", "assets": 2})
+    gate.decide("scope_expand", approved=approved, by="human", lease_owner="agent", now=1010)
+
+    rows = _rows(store, "SELECT state, impact_json FROM approvals")
+    assert rows[0]["state"] == ("APPROVED" if approved else "REJECTED")
+    assert json.loads(rows[0]["impact_json"]) == {"target": "T", "assets": 2}
+
+
+def test_self_approval_persists_rejected_state_and_impact() -> None:
+    """自批被拒不能只在事件里留痕：库里的审批行必须同步为 REJECTED。"""
+    gate, store = _gate()
+    with pytest.raises(ApprovalRequired):
+        gate.require("scope_expand", now=1000, impact={"target": "T"})
+
+    with pytest.raises(PermissionError):
+        gate.decide("scope_expand", approved=True, by="agent", lease_owner="agent", now=1010)
+
+    rows = _rows(store, "SELECT state, decided_by, decided_at, reason, impact_json FROM approvals")
+    assert len(rows) == 1
+    assert rows[0]["state"] == "REJECTED"
+    assert rows[0]["decided_by"] == "agent"
+    assert rows[0]["decided_at"] == 1010
+    assert rows[0]["reason"] == "self_approval"
+    assert json.loads(rows[0]["impact_json"]) == {"target": "T"}
 
 
 # ── B：事件 ─────────────────────────────────────────────────────
