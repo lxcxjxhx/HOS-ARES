@@ -1,6 +1,6 @@
 # HOS-ARES 状态总账
 
-> **最后更新**：2026-12-16（最新 B622；ledger-check 621 个唯一批次）。这份文件不带日期后缀——它随仓库一起演进，历史快照看 git log 或 `docs/delivery/final-acceptance-*.md`。
+> **最后更新**：2026-12-16（最新 B623；ledger-check 622 个唯一批次）。这份文件不带日期后缀——它随仓库一起演进，历史快照看 git log 或 `docs/delivery/final-acceptance-*.md`。
 
 一句话：**判定内核、三支柱、交付形态、界面与成片都已闭合且有证据；22 项对标 ✅22 / ◐0 / ❌0。**
 
@@ -33,7 +33,7 @@
 
 | 形态 | 状态 |
 |---|---|
-| console script | `hos-ares --version` → `0.5.0`（`--help` 全用连字符） |
+| console script | `hos-ares --version` → `0.5.1`（`--help` 全用连字符） |
 | wheel | `pip wheel .` → 231 文件，含 `hos_ares.{bench,doctor,report}` 全部子包 |
 | exe | `out/dist/HOS-ARES.exe` → 启动后 `/ui/app` 200 + `<title>` + `id="nav"` |
 | 安装包 | `make installer-check` → 装得上 / 装了能打开 / 卸得干净（**B539 本地可复核**，约 80 秒，无需管理员） |
