@@ -9,11 +9,24 @@ Internal release identifiers use `R<release:02>F<feature:02>SP<servicepack:02>`
 
 ## [Unreleased]
 
+## [0.5.1] - 2026-12-16
+
 ### Added
 
+- Release consistency gate: SemVer ↔ `R00F05SP01` identity, release notes, CHANGELOG and tag are checked in CI.
 - Legacy stabilization and rewrite gate plan `H34`, plus ADR-0001 (stabilize Python before rewrite) and proposed ADR-0002 (Rust/Go language and migration choice).
 - Full-feature module acceptance script (`scripts/demo/full_features.py`) and a sixth terminal-tour scene covering permissions/approval persistence, evidence chain, deliverables, container isolation, and route cache.
 - Media helper for recording scripts: fallback to `imageio-ffmpeg` and ffmpeg-based duration parsing when `ffprobe` is unavailable.
+
+### Changed
+
+- Version aligned to `0.5.1` (`R00F05SP01`) across CLI, MCP client, installer defaults and release documentation.
+- Release workflow now validates the tag, exports release metadata and publishes `SHA256SUMS.txt` with the Windows artifacts.
+
+### Fixed
+
+- Recording no longer requires `ffprobe` when a full ffmpeg binary is available.
+- Delivery status and tour documentation now report measured video lengths and byte counts from the latest run.
 
 ## [0.5.0] - 2026-12-16
 
@@ -36,5 +49,6 @@ Internal release identifiers use `R<release:02>F<feature:02>SP<servicepack:02>`
 
 - Approval gate now preserves requested scope/impact in the audit database and records denied self-approval consistently.
 
-[Unreleased]: https://github.com/lxcxjxhx/HOS-ARES/compare/v0.5.0...HEAD
+[Unreleased]: https://github.com/lxcxjxhx/HOS-ARES/compare/v0.5.1...HEAD
+[0.5.1]: https://github.com/lxcxjxhx/HOS-ARES/releases/tag/v0.5.1
 [0.5.0]: https://github.com/lxcxjxhx/HOS-ARES/releases/tag/v0.5.0
