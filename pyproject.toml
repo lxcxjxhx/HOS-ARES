@@ -9,7 +9,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "hos-ares"
-version = "0.1.0"
+version = "0.5.0"
 description = "可验证渗透验证内核：判定纯函数、地址零常量、证据六态可 replay"
 requires-python = ">=3.11"
 dependencies = [
