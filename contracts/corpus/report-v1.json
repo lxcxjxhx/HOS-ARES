@@ -1,0 +1,14 @@
+{
+  "schema": "hos-ares.compat-corpus/v1",
+  "case": "report-three-views",
+  "expected": {
+    "report_schema": "hos-ares.report/v1",
+    "finding_id": "F-contract-1",
+    "rule_id": "hos_ares/idor_cross_account/CWE-639",
+    "outcome": "reported",
+    "finding_count": 1,
+    "manifest_version": 1,
+    "manifest_sections": ["json", "markdown", "sarif"],
+    "manifest_files": ["bounds.json", "findings.json", "report.md", "report.sarif"]
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "schema": "hos-ares.compat-corpus/v1",
+  "case": "exec-isolation-honesty",
+  "default_isolation": "",
+  "container_tier": "container",
+  "non_container_tier": "job-object",
+  "invariants": [
+    "successful container runs must explicitly mark isolation=container",
+    "missing runtime and host timeout must leave isolation empty",
+    "job-object must never be labeled container"
+  ]
+}

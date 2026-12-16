@@ -23,6 +23,10 @@
 | `agent` | 文本动作与 SQLite 会话库 | `tests/unit/test_agent_cli.py` 等既有 CLI 测试 |
 | `chat` | 文本计划 / 工具流与 SQLite 会话库 | `tests/integration/test_three_pillars_e2e.py` 等既有测试 |
 
+## G6 兼容性语料
+
+`corpus/` 存放未来 Rust/Go 重写必须逐项通过的输入、步骤与期望输出；当前 Python 参考实现由 `tests/unit/test_compat_corpus.py` 驱动验证。说明见 `corpus/README.md`。
+
 ## 约束
 
 - 修改 schema 需要同时在 PR 中更新 `tests/unit/test_contract_freeze.py`。
