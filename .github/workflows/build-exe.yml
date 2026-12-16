@@ -49,14 +49,17 @@ jobs:
       - name: 安装 Inno Setup（打安装包）
         run: choco install innosetup --no-progress -y
 
-      - name: 取版本号
+      - name: 取版本号（并校验 tag）
         id: ver
         shell: pwsh
         run: |
-          $tag = "${{ github.ref_name }}"
-          if ($tag -match '^v(?<v>.+)$') { $v = $Matches.v } else { $v = "0.1.0" }
-          "version=$v" >> $env:GITHUB_OUTPUT
-          Write-Host "版本：$v"
+          if ("${{ github.ref }}".StartsWith("refs/tags/")) {
+            python scripts/lint/release_check.py --tag "${{ github.ref_name }}" --github-output
+          } else {
+            python scripts/lint/release_check.py --github-output
+          }
+          if ($LASTEXITCODE -ne 0) { throw "release_check 失败" }
+          Get-Content $env:GITHUB_OUTPUT | Select-String '^(version|release_id|notes_path)=' | Write-Host
 
       - name: 打包单文件
         run: |
@@ -157,26 +160,35 @@ jobs:
           }
           Write-Host "卸载自检通过：无残留"
 
-      - name: 上传产物（单文件 + 安装包）
+      - name: 生成 SHA256SUMS
+        shell: pwsh
+        run: |
+          $files = @("dist\HOS-ARES.exe") + @(Get-ChildItem "packaging\out\HOS-ARES-Setup-*.exe" | ForEach-Object { $_.FullName })
+          $lines = foreach ($f in $files) {
+            $hash = (Get-FileHash -Algorithm SHA256 -LiteralPath $f).Hash.ToLowerInvariant()
+            "$hash  $([IO.Path]::GetFileName($f))"
+          }
+          $lines | Set-Content -Encoding ascii SHA256SUMS.txt
+          Get-Content SHA256SUMS.txt
+
+      - name: 上传产物（单文件 + 安装包 + 校验和）
         uses: actions/upload-artifact@v4
         with:
           name: HOS-ARES-windows
           path: |
             dist/HOS-ARES.exe
             packaging/out/HOS-ARES-Setup-*.exe
+            SHA256SUMS.txt
           if-no-files-found: error
 
       - name: 附到 Release（仅 tag）
         if: startsWith(github.ref, 'refs/tags/')
         uses: softprops/action-gh-release@v2
         with:
+          name: HOS-ARES ${{ steps.ver.outputs.release_id }} (${{ github.ref_name }})
+          body_path: ${{ steps.ver.outputs.notes_path }}
+          fail_on_unmatched_files: true
           files: |
             dist/HOS-ARES.exe
             packaging/out/HOS-ARES-Setup-*.exe
-          body: |
-            **推荐：下载 `HOS-ARES-Setup-*.exe` 安装**——装完开始菜单/桌面有快捷方式，双击直接是控制台界面。
-
-            `HOS-ARES.exe` 是免安装单文件，双击同样直接打开界面。
-
-            参数：`--record <path>` 指定产物（hunt.json / findings.json）、`--port <n>` 固定端口、
-            `--no-browser` 不自动开浏览器。详见安装目录里的 `快速开始.txt`。
+            SHA256SUMS.txt

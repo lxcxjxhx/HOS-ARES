@@ -250,6 +250,7 @@ DOCTOR_EXCLUDED: dict[str, str] = {
     "plan": "要 node 环境，doctor 不假定有",
     # B232：冻结包自带的内容寻址校验器，同样要 node
     "plan-old-manifest": "要 node 环境（旧包自带 `_verify-manifest.cjs`），理由同 plan",
+    "release": "版本/说明/CHANGELOG 一致性由 verify.py 在 PR 与发布前把关",
     "bench-smoke": "要起靶场（环回端口 + 真发包），属验收不属现场自检",
 }
 
