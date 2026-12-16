@@ -271,7 +271,7 @@ hos-ares chat
 | 二期接线（B60–B83） | `plan-hos-ares/H11`–`H25` |
 | 发布流程与版本规范 | `docs/delivery/release-process.md`、`CHANGELOG.md` |
 | 界面/成片说明 | `docs/delivery/console-tour.md`、`tour.md`、`terminal-tour.md` |
-| 技术栈收口与重写门 | `plan-hos-ares/H34-技术栈收口与重写门禁.md`、`docs/adr/README.md` |
+| 技术栈收口与重写门 | `plan-hos-ares/H34-技术栈收口与重写门禁.md`、`docs/adr/README.md`、`docs/rewrite/spike-plan.md` |
 | 包边界与 PR 流程 | `plan-hos-ares/H10-PR与文件管理.md` |
 
 ---
