@@ -11,6 +11,7 @@ Internal release identifiers use `R<release:02>F<feature:02>SP<servicepack:02>`
 
 ### Added
 
+- `contracts/` frozen schemas for capsule v1.1, report findings v1, report manifest v1, and `doctor --json`; a generator for the capsule schema and a contract-freeze test suite.
 - `make install-dev` bootstraps `.venv` and installs `.[dev]` through the venv interpreter.
 
 ## [0.5.1] - 2026-12-16

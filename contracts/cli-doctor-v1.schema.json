@@ -1,0 +1,37 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hos-ares.invalid/contracts/cli-doctor-v1.schema.json",
+  "title": "hos-ares doctor --json / v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["results", "green", "counts", "verdict", "exit"],
+  "properties": {
+    "results": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name", "status", "detail", "fix"],
+        "properties": {
+          "name": { "type": "string" },
+          "status": { "enum": ["ok", "fail", "skip"] },
+          "detail": { "type": "string" },
+          "fix": { "type": "string" }
+        }
+      }
+    },
+    "green": { "type": "boolean" },
+    "counts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["ok", "fail", "skip"],
+      "properties": {
+        "ok": { "type": "integer", "minimum": 0 },
+        "fail": { "type": "integer", "minimum": 0 },
+        "skip": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "verdict": { "type": "string" },
+    "exit": { "type": "integer", "enum": [0, 1] }
+  }
+}

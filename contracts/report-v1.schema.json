@@ -1,0 +1,159 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hos-ares.invalid/contracts/report-v1.schema.json",
+  "title": "hos-ares.report/v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "engagement",
+    "env",
+    "root_sha256",
+    "routeset_sha256",
+    "sources_failed",
+    "counts",
+    "coverage",
+    "capability_limits",
+    "findings",
+    "compliance",
+    "frameworks",
+    "leads_section",
+    "dead_section"
+  ],
+  "properties": {
+    "schema": { "const": "hos-ares.report/v1" },
+    "engagement": { "type": "string" },
+    "env": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["profile_hash", "image_digest", "resolver_version", "discovery", "distribution"],
+      "properties": {
+        "profile_hash": { "type": "string" },
+        "image_digest": { "type": "string" },
+        "resolver_version": { "type": "string" },
+        "discovery": { "type": "object" },
+        "distribution": { "type": "string" }
+      }
+    },
+    "root_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "routeset_sha256": { "type": "array", "items": { "type": "string" } },
+    "sources_failed": { "type": "array", "items": { "type": "string" } },
+    "counts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["total", "by_outcome", "by_severity", "by_strength"],
+      "properties": {
+        "total": { "type": "integer", "minimum": 0 },
+        "by_outcome": { "type": "object", "additionalProperties": { "type": "integer" } },
+        "by_severity": { "type": "object", "additionalProperties": { "type": "integer" } },
+        "by_strength": { "type": "object", "additionalProperties": { "type": "integer" } }
+      }
+    },
+    "coverage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["tiers", "zero_hit_tags", "weak_faces", "route_causes"],
+      "properties": {
+        "tiers": { "type": "object" },
+        "zero_hit_tags": { "type": "array", "items": { "type": "string" } },
+        "weak_faces": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["rule", "ref"],
+            "properties": { "rule": { "type": "string" }, "ref": { "type": "string" } }
+          }
+        },
+        "route_causes": { "type": "object" }
+      }
+    },
+    "capability_limits": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["kind", "check", "why"],
+        "properties": {
+          "kind": { "type": "string" },
+          "check": { "type": "string" },
+          "why": { "type": "string" }
+        }
+      }
+    },
+    "findings": { "type": "array", "items": { "$ref": "#/$defs/finding" } },
+    "compliance": { "type": "object" },
+    "frameworks": { "type": "array", "items": { "type": "string" } },
+    "leads_section": { "type": "string" },
+    "dead_section": { "type": "string" }
+  },
+  "$defs": {
+    "finding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "oracle",
+        "ruleId",
+        "cwe",
+        "severity",
+        "confidence",
+        "title",
+        "asset",
+        "route",
+        "evidence",
+        "outcome",
+        "refuted",
+        "reason_code",
+        "unverified_in_image",
+        "fingerprints",
+        "impact",
+        "advice"
+      ],
+      "properties": {
+        "id": { "type": "string" },
+        "oracle": { "type": "string" },
+        "ruleId": { "type": "string" },
+        "cwe": { "type": "string" },
+        "severity": { "type": "string" },
+        "confidence": { "type": "number" },
+        "title": { "type": "string" },
+        "asset": { "type": "string" },
+        "route": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["ref", "short", "source", "strength", "template_sha256"],
+          "properties": {
+            "ref": { "type": "string" },
+            "short": { "type": "string" },
+            "source": { "type": "string" },
+            "strength": { "type": "string" },
+            "template_sha256": { "type": "string" }
+          }
+        },
+        "evidence": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["capsule_path", "capsule_id", "self_sha256", "replay_status", "replay_at"],
+          "properties": {
+            "capsule_path": { "type": "string" },
+            "capsule_id": { "type": ["string", "null"] },
+            "self_sha256": { "type": ["string", "null"] },
+            "replay_status": { "type": "string" },
+            "replay_at": { "type": ["integer", "null"] }
+          }
+        },
+        "outcome": { "type": "string" },
+        "refuted": { "type": "boolean" },
+        "reason_code": { "type": "string" },
+        "unverified_in_image": { "type": "boolean" },
+        "fingerprints": {
+          "type": "object",
+          "additionalProperties": { "type": "string" }
+        },
+        "impact": { "type": "string" },
+        "advice": { "type": "string" }
+      }
+    }
+  }
+}
