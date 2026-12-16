@@ -9,6 +9,10 @@ Internal release identifiers use `R<release:02>F<feature:02>SP<servicepack:02>`
 
 ## [Unreleased]
 
+### Added
+
+- `make install-dev` bootstraps `.venv` and installs `.[dev]` through the venv interpreter.
+
 ## [0.5.1] - 2026-12-16
 
 ### Added

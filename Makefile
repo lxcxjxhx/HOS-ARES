@@ -3,8 +3,14 @@
 # 一次只跑一批；每批 DoD 全绿即停（21 §4）。
 
 PY ?= python
+VENV ?= .venv
 PKG_DIRS := hos_ares_core hos_ares_oracles hos_ares_contract hos_ares_cli api worker web tests
 VERSION ?= 1.0.0
+
+# B624：H33 §10.5 —— 一条命令建开发环境；Windows 与 POSIX 都走 venv 内解释器
+install-dev:
+	$(PY) -m venv $(VENV)
+	$(PY) -c "import os, pathlib, subprocess; root = pathlib.Path('$(VENV)'); exe = root / ('Scripts/python.exe' if os.name == 'nt' else 'bin/python'); subprocess.check_call([str(exe), '-m', 'pip', 'install', '-e', '.[dev]'])"
 
 # 离线包（A3「内网能装」）：组包 + 立刻自校验
 package-offline:
@@ -35,9 +41,10 @@ verify:
 verify-all:
 	$(PY) scripts/verify.py --with-tests
 
-.PHONY: verify verify-all demo demo-record agent-discover hunt-creds b29 b34 help test doctor package-offline bindings-check lint-noroute lint-nodata-stub lint-noleak replay coverage-matrix cases bench-leads plugin-roundtrip workbench-smoke assertions b1 b4 b5 b6 b7 b8 b9 b10 b11 b12 b12.1 b12.2 b12.3 b12.4 b12.5 b12.6 b12.7 b12.8 b12.9 b12.10 b12.11 b12.12 b12.13 b12.14 b12.15 b12.16 bench-abi bench-rerun lint-act-cmd lint-ui b13 b14 b15 b16 b17
+.PHONY: install-dev verify verify-all demo demo-record agent-discover hunt-creds b29 b34 help test doctor package-offline bindings-check lint-noroute lint-nodata-stub lint-noleak replay coverage-matrix cases bench-leads plugin-roundtrip workbench-smoke assertions b1 b4 b5 b6 b7 b8 b9 b10 b11 b12 b12.1 b12.2 b12.3 b12.4 b12.5 b12.6 b12.7 b12.8 b12.9 b12.10 b12.11 b12.12 b12.13 b12.14 b12.15 b12.16 bench-abi bench-rerun lint-act-cmd lint-ui b13 b14 b15 b16 b17
 
 help:
+	@echo "make install-dev      建 .venv 并安装开发依赖"
 	@echo "make test             运行 B1 契约测试"
 	@echo "make bindings-check    校验 op_id 绑定覆盖（24 §3）"
 	@echo "make lint-noroute      零地址闸门（27 §7）"

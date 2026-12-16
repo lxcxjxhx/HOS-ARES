@@ -1,6 +1,6 @@
 # HOS-ARES 状态总账
 
-> **最后更新**：2026-12-16（最新 B623；ledger-check 622 个唯一批次）。这份文件不带日期后缀——它随仓库一起演进，历史快照看 git log 或 `docs/delivery/final-acceptance-*.md`。
+> **最后更新**：2026-12-16（最新 B624；ledger-check 623 个唯一批次）。这份文件不带日期后缀——它随仓库一起演进，历史快照看 git log 或 `docs/delivery/final-acceptance-*.md`。
 
 一句话：**判定内核、三支柱、交付形态、界面与成片都已闭合且有证据；22 项对标 ✅22 / ◐0 / ❌0。**
 
@@ -51,6 +51,15 @@ doctor                       21 ok / 0 fail / 4 skip
 hos-ares parity               22 项：green 22 / 未验 0 / red 0
 成片                   out/demo/hos-ares-tour.mp4 · 984,985 B
 ```
+
+### v0.5.1 发布证据（2026-12-16）
+
+- tag：`v0.5.1` → `3652fb8c9fefdab3f3bd94b3b4010aeaeea8fe58`（`R00F05SP01`）。
+- 工作流：`49824347077`（build-exe）成功；单文件、安装、启动、卸载自检通过。
+- Release 标题：`HOS-ARES R00F05SP01 (v0.5.1)`；附件：`HOS-ARES-Setup-0.5.1.exe`、`HOS-ARES.exe`、`SHA256SUMS.txt`。
+- 本地复核 `out/release-v0.5.1/`：
+  - `HOS-ARES.exe` SHA256 `6b89c0211bf8d196ceb975cf7627ab543f21a97dc1bcd4ca693bd3e7f255bf0b`
+  - `HOS-ARES-Setup-0.5.1.exe` SHA256 `8fff7d46b2ca7fae2ce4431d49a8ddce950533fa05bbcfb47e7e04e9c0719ef2`
 
 **4 项 skip 逐条点名**（都是环境限制，不是产品缺陷）：
 
