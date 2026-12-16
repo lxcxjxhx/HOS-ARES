@@ -1,0 +1,63 @@
+{
+  "schema": "hos-ares.compat-corpus/v1",
+  "case": "approval-flow",
+  "gate_spec": [{"action_class": "scope_expand"}],
+  "action_class": "scope_expand",
+  "steps": [
+    {
+      "name": "default_deny",
+      "op": "require_default",
+      "now": 0,
+      "impact": {"target": "ASSET-A"},
+      "expect": "NoApprovalGate"
+    },
+    {
+      "name": "request_pending",
+      "op": "require",
+      "now": 100,
+      "impact": {"target": "ASSET-A"},
+      "expect": "ApprovalRequired"
+    },
+    {
+      "name": "self_approval_denied",
+      "op": "decide",
+      "now": 101,
+      "approved": true,
+      "by": "agent",
+      "lease_owner": "agent",
+      "expect": "PermissionError"
+    },
+    {
+      "name": "request_pending_again",
+      "op": "require",
+      "now": 102,
+      "impact": {"target": "ASSET-A"},
+      "expect": "ApprovalRequired"
+    },
+    {
+      "name": "reviewer_approved",
+      "op": "decide",
+      "now": 103,
+      "approved": true,
+      "by": "reviewer",
+      "lease_owner": "agent",
+      "expect": "APPROVED"
+    }
+  ],
+  "expected_rows": [
+    {
+      "action_class": "scope_expand",
+      "impact": {"target": "ASSET-A"},
+      "state": "REJECTED",
+      "decided_by": "agent",
+      "reason": "self_approval"
+    },
+    {
+      "action_class": "scope_expand",
+      "impact": {"target": "ASSET-A"},
+      "state": "APPROVED",
+      "decided_by": "reviewer",
+      "reason": ""
+    }
+  ]
+}

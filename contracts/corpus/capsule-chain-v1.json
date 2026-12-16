@@ -1,0 +1,18 @@
+{
+  "schema": "hos-ares.compat-corpus/v1",
+  "case": "capsule-chain",
+  "probe_bodies": ["a", "b"],
+  "genesis_prev_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+  "expected_chain": [
+    {
+      "self_sha256": "53e4e9ad0cb040da1d9e5508738223a22326ea89dace7ab50194b6e3da4f880f",
+      "prev_sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+      "self_sha256": "70cce429aadd29eef055ea6afc496fa2e894bc02011d88c35dae5d3856aea259",
+      "prev_sha256": "53e4e9ad0cb040da1d9e5508738223a22326ea89dace7ab50194b6e3da4f880f"
+    }
+  ],
+  "verify_ok": true,
+  "tamper_detected": true
+}
