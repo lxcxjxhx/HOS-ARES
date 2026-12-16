@@ -34,7 +34,7 @@
 3. 记录构建、启动、内存/性能、跨平台安装和团队上手成本；
 4. 明确迁移策略：默认采用 strangler 并行迁移，big-bang 重写不作为候选。
 
-2026-12-17 本机 Windows 与 WSL 均未检出 Go/Rust 工具链，计划已落盘但 spike 未执行；不得把计划当作语言选型结果。
+2026-12-17 预检：WSL Ubuntu 22.04 已安装 Go 1.18.1 / Rust 1.75.0 并通过 hello world 构建运行；Windows 原生工具链仍缺。spike 尚未执行，不得把预检当作语言选型结果。
 
 ## Consequences
 

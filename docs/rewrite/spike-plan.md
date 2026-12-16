@@ -76,13 +76,14 @@ Spike 不实现完整 31 个 oracle、完整控制台、发布工作流与全部
 - `docs/adr/0002-rewrite-language-choice.md`：根据本计划结果改为 Accepted 或保留 Proposed 并写明原因。
 - H34 G6 状态、`STATUS.md` 与账本各追加一条实际执行批次。
 
-## 7. 当前阻塞
+## 7. 工具链前置条件
 
-2026-12-17 本机检查：
+2026-12-17 初始检查 Windows 与 WSL 均未检出 Go/Rust；随后在 WSL Ubuntu 22.04 安装预检工具链：
 
 ```text
-Get-Command go,rustc,cargo  → 无匹配
-wsl bash -lc "command -v go rustc cargo" → 仅 gcc
+Go     go1.18.1 linux/amd64
+Rust   rustc 1.75.0 / cargo 1.75.0
+hello  go-hello-ok / rust-hello-ok 均成功
 ```
 
-因此本批只完成计划，不声称 spike 已执行。下一步是在受控工作区安装并记录候选工具链版本，再为两个候选创建独立目录和最小执行命令。
+详见 [`toolchain-preflight.md`](toolchain-preflight.md)。Windows 原生工具链仍缺；spike 可先在 WSL 做语言评估，Windows 交付能力必须单独测量。专属凭据或环境变量不得写入记录。下一步为两个候选创建独立目录和最小执行命令；当前仍未产生任何语言候选实现。
