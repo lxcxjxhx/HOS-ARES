@@ -8,6 +8,10 @@
 | `report-v1.schema.json` | `findings.json` | `schema: "hos-ares.report/v1"` | 手写 JSON Schema，测试验证真实 `render_json()` 输出 |
 | `report-manifest-v1.schema.json` | `report.manifest.json` | `version: 1` | 手写 JSON Schema，测试验证 `build_manifest()` |
 | `cli-doctor-v1.schema.json` | `hos-ares doctor --json` | 命令 JSON 顶层合同 | 手写 JSON Schema，测试验证真实 CLI 输出 |
+| `approval-record-v1.schema.json` | `approvals` 表行 | `PENDING / APPROVED / REJECTED / EXPIRED` | 手写 JSON Schema，测试验证真实 `ApprovalGate` 落库行 |
+| `replay-v1.schema.json` | `replay.json` | `mode: live / dry / offline` | 手写 JSON Schema，测试验证真实离线重放 |
+| `cli-parity-v1.schema.json` | `hos-ares parity --json` | 22 项能力矩阵 | 手写 JSON Schema，测试验证真实 CLI 输出 |
+| `cli-coverage-v1.schema.json` | `hos-ares coverage --json` | 14 类覆盖矩阵 | 手写 JSON Schema，测试验证 `build_report()` |
 
 ## 约束
 
