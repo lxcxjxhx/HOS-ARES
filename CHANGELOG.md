@@ -11,6 +11,7 @@ Internal release identifiers use `R<release:02>F<feature:02>SP<servicepack:02>`
 
 ### Added
 
+- Legacy stabilization and rewrite gate plan `H34`, plus ADR-0001 (stabilize Python before rewrite) and proposed ADR-0002 (Rust/Go language and migration choice).
 - Full-feature module acceptance script (`scripts/demo/full_features.py`) and a sixth terminal-tour scene covering permissions/approval persistence, evidence chain, deliverables, container isolation, and route cache.
 - Media helper for recording scripts: fallback to `imageio-ffmpeg` and ffmpeg-based duration parsing when `ffprobe` is unavailable.
 
