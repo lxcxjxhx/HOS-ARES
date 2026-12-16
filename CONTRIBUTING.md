@@ -3,7 +3,7 @@
 ## 环境
 
 ```bash
-pip install -e ".[dev]"     # Python 3.11+
+pip install -e ".[dev]"     # Python 3.11+；或 make install-dev 自动建 .venv
 hos-ares doctor              # 25 项自检；缺条件的记 skip，不记 fail
 ```
 
