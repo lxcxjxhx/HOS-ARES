@@ -1,0 +1,643 @@
+{
+  "$defs": {
+    "AssertionBlock": {
+      "additionalProperties": false,
+      "properties": {
+        "expected": {
+          "additionalProperties": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array"
+          },
+          "title": "Expected",
+          "type": "object"
+        },
+        "fingerprint": {
+          "additionalProperties": {
+            "type": "boolean"
+          },
+          "title": "Fingerprint",
+          "type": "object"
+        },
+        "kind": {
+          "title": "Kind",
+          "type": "string"
+        },
+        "observed": {
+          "additionalProperties": true,
+          "title": "Observed",
+          "type": "object"
+        },
+        "statement": {
+          "default": "",
+          "title": "Statement",
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind"
+      ],
+      "title": "AssertionBlock",
+      "type": "object"
+    },
+    "Chain": {
+      "additionalProperties": false,
+      "properties": {
+        "prev_sha256": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Prev Sha256"
+        },
+        "self_sha256": {
+          "default": "",
+          "title": "Self Sha256",
+          "type": "string"
+        }
+      },
+      "title": "Chain",
+      "type": "object"
+    },
+    "ClockBlock": {
+      "additionalProperties": false,
+      "properties": {
+        "t0": {
+          "title": "T0",
+          "type": "integer"
+        },
+        "t1": {
+          "title": "T1",
+          "type": "integer"
+        },
+        "timezone": {
+          "default": "UTC",
+          "title": "Timezone",
+          "type": "string"
+        }
+      },
+      "required": [
+        "t0",
+        "t1"
+      ],
+      "title": "ClockBlock",
+      "type": "object"
+    },
+    "EgressBlock": {
+      "additionalProperties": false,
+      "properties": {
+        "mode": {
+          "default": "whitelist",
+          "title": "Mode",
+          "type": "string"
+        },
+        "proxy": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Proxy"
+        }
+      },
+      "title": "EgressBlock",
+      "type": "object"
+    },
+    "EnvBlock": {
+      "additionalProperties": false,
+      "properties": {
+        "clock": {
+          "$ref": "#/$defs/ClockBlock"
+        },
+        "egress": {
+          "$ref": "#/$defs/EgressBlock"
+        },
+        "image_digest": {
+          "default": "",
+          "title": "Image Digest",
+          "type": "string"
+        },
+        "profile_hash": {
+          "title": "Profile Hash",
+          "type": "string"
+        },
+        "profile_name": {
+          "title": "Profile Name",
+          "type": "string"
+        },
+        "runner_id": {
+          "default": "",
+          "title": "Runner Id",
+          "type": "string"
+        },
+        "sandbox_overridden": {
+          "default": false,
+          "title": "Sandbox Overridden",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "profile_name",
+        "profile_hash",
+        "clock"
+      ],
+      "title": "EnvBlock",
+      "type": "object"
+    },
+    "OracleBlock": {
+      "additionalProperties": false,
+      "properties": {
+        "cwe": {
+          "default": "",
+          "title": "Cwe",
+          "type": "string"
+        },
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "params_hash": {
+          "default": "",
+          "title": "Params Hash",
+          "type": "string"
+        },
+        "version": {
+          "title": "Version",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "version"
+      ],
+      "title": "OracleBlock",
+      "type": "object"
+    },
+    "RedactionBlock": {
+      "additionalProperties": false,
+      "properties": {
+        "fields": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Fields",
+          "type": "array"
+        },
+        "policy": {
+          "default": "pii-min",
+          "title": "Policy",
+          "type": "string"
+        },
+        "secrets_in_vault": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Secrets In Vault",
+          "type": "array"
+        }
+      },
+      "title": "RedactionBlock",
+      "type": "object"
+    },
+    "RequestBlock": {
+      "additionalProperties": false,
+      "properties": {
+        "body": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Body"
+        },
+        "body_sha256": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Body Sha256"
+        },
+        "headers": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "title": "Headers",
+          "type": "object"
+        },
+        "method": {
+          "title": "Method",
+          "type": "string"
+        },
+        "path_rendered": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Path Rendered"
+        },
+        "path_rendered_sha256": {
+          "title": "Path Rendered Sha256",
+          "type": "string"
+        }
+      },
+      "required": [
+        "method",
+        "path_rendered_sha256"
+      ],
+      "title": "RequestBlock",
+      "type": "object"
+    },
+    "ResponseBlock": {
+      "additionalProperties": false,
+      "properties": {
+        "body_excerpt_b64": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Body Excerpt B64"
+        },
+        "body_sha256": {
+          "default": "",
+          "title": "Body Sha256",
+          "type": "string"
+        },
+        "content_type": {
+          "default": "",
+          "title": "Content Type",
+          "type": "string"
+        },
+        "excerpt_truncated": {
+          "default": false,
+          "title": "Excerpt Truncated",
+          "type": "boolean"
+        },
+        "headers": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "title": "Headers",
+          "type": "object"
+        },
+        "length": {
+          "default": 0,
+          "title": "Length",
+          "type": "integer"
+        },
+        "persisted_ref": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Persisted Ref"
+        },
+        "persisted_size": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Persisted Size"
+        },
+        "return_code_semantics": {
+          "default": "ok",
+          "title": "Return Code Semantics",
+          "type": "string"
+        },
+        "status": {
+          "title": "Status",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "status"
+      ],
+      "title": "ResponseBlock",
+      "type": "object"
+    },
+    "RouteBlock": {
+      "additionalProperties": false,
+      "description": "地址从哪解析来的（27 §5.2）。**不含明文模板**，只有 ``template_sha256``。",
+      "properties": {
+        "confidence": {
+          "title": "Confidence",
+          "type": "number"
+        },
+        "discovery_evidence_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Discovery Evidence Ids",
+          "type": "array"
+        },
+        "ref": {
+          "title": "Ref",
+          "type": "string"
+        },
+        "resolved_at": {
+          "title": "Resolved At",
+          "type": "string"
+        },
+        "resolver_version": {
+          "title": "Resolver Version",
+          "type": "string"
+        },
+        "routeset_sha256": {
+          "title": "Routeset Sha256",
+          "type": "string"
+        },
+        "source": {
+          "title": "Source",
+          "type": "string"
+        },
+        "sources_all": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Sources All",
+          "type": "array"
+        },
+        "template_sha256": {
+          "title": "Template Sha256",
+          "type": "string"
+        },
+        "ttl_s": {
+          "title": "Ttl S",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "routeset_sha256",
+        "ref",
+        "source",
+        "confidence",
+        "template_sha256",
+        "resolver_version",
+        "resolved_at",
+        "ttl_s"
+      ],
+      "title": "RouteBlock",
+      "type": "object"
+    },
+    "Step": {
+      "additionalProperties": false,
+      "properties": {
+        "account": {
+          "default": "",
+          "title": "Account",
+          "type": "string"
+        },
+        "elapsed_ms": {
+          "default": 0,
+          "title": "Elapsed Ms",
+          "type": "integer"
+        },
+        "err": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Err"
+        },
+        "n": {
+          "title": "N",
+          "type": "integer"
+        },
+        "note": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Note"
+        },
+        "peer_ip": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Peer Ip"
+        },
+        "peer_ip_sha256": {
+          "default": "",
+          "title": "Peer Ip Sha256",
+          "type": "string"
+        },
+        "request": {
+          "$ref": "#/$defs/RequestBlock"
+        },
+        "response": {
+          "$ref": "#/$defs/ResponseBlock"
+        },
+        "role": {
+          "title": "Role",
+          "type": "string"
+        },
+        "route_ref": {
+          "title": "Route Ref",
+          "type": "string"
+        }
+      },
+      "required": [
+        "n",
+        "role",
+        "route_ref",
+        "request",
+        "response"
+      ],
+      "title": "Step",
+      "type": "object"
+    },
+    "TargetBlock": {
+      "additionalProperties": false,
+      "properties": {
+        "asset_id": {
+          "title": "Asset Id",
+          "type": "string"
+        },
+        "frame_method": {
+          "default": "GET",
+          "title": "Frame Method",
+          "type": "string"
+        },
+        "host_key": {
+          "default": "",
+          "title": "Host Key",
+          "type": "string"
+        },
+        "resolved_ip": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Resolved Ip"
+        },
+        "template_sha256": {
+          "default": "",
+          "title": "Template Sha256",
+          "type": "string"
+        },
+        "userinfo_rejected": {
+          "default": true,
+          "title": "Userinfo Rejected",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "asset_id"
+      ],
+      "title": "TargetBlock",
+      "type": "object"
+    },
+    "Verdict": {
+      "enum": [
+        "VERIFIED",
+        "REFUTED",
+        "INCONCLUSIVE",
+        "BLOCKED"
+      ],
+      "title": "Verdict",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "description": "capsule 1.1。``route`` 可空仅为读 1.0 旧文件（渲染标\"无路由证据\"）。",
+  "properties": {
+    "assertion": {
+      "$ref": "#/$defs/AssertionBlock"
+    },
+    "capsule_version": {
+      "default": "1.1",
+      "title": "Capsule Version",
+      "type": "string"
+    },
+    "chain": {
+      "$ref": "#/$defs/Chain"
+    },
+    "confidence": {
+      "default": 0.0,
+      "title": "Confidence",
+      "type": "number"
+    },
+    "confidence_rule": {
+      "default": "",
+      "title": "Confidence Rule",
+      "type": "string"
+    },
+    "created_at": {
+      "title": "Created At",
+      "type": "string"
+    },
+    "env": {
+      "$ref": "#/$defs/EnvBlock"
+    },
+    "finding_id": {
+      "title": "Finding Id",
+      "type": "string"
+    },
+    "oracle": {
+      "$ref": "#/$defs/OracleBlock"
+    },
+    "redaction": {
+      "$ref": "#/$defs/RedactionBlock"
+    },
+    "route": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/RouteBlock"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "route_strength": {
+      "default": "",
+      "title": "Route Strength",
+      "type": "string"
+    },
+    "steps": {
+      "items": {
+        "$ref": "#/$defs/Step"
+      },
+      "title": "Steps",
+      "type": "array"
+    },
+    "target": {
+      "$ref": "#/$defs/TargetBlock"
+    },
+    "verdict": {
+      "$ref": "#/$defs/Verdict"
+    }
+  },
+  "required": [
+    "finding_id",
+    "created_at",
+    "oracle",
+    "target",
+    "env",
+    "steps",
+    "assertion",
+    "verdict"
+  ],
+  "title": "CapsuleDoc",
+  "type": "object"
+}
