@@ -44,7 +44,7 @@ class ExecResult:
     #: 执行档位：``container``（docker / podman / WSL 里的 podman）或 ``job-object``
     #: （Windows 受限执行）。**不许把 job-object 写成 container**——那会让 E1 的判据变假绿；
     #: 反过来把真容器写成 job-object 同样是说错话。
-    isolation: str = "container"
+    isolation: str = ""
 
 
 class Executor(Protocol):
@@ -207,10 +207,12 @@ class DockerRunner:
                           encoding="utf-8", errors="replace",
                                   check=False)
         except FileNotFoundError as exc:          # 二进制在、但执行失败
-            return ExecResult(None, outcome="blocked", reason=f"runtime_unavailable: {exc}")
+            return ExecResult(None, outcome="blocked", reason=f"runtime_unavailable: {exc}",
+                              isolation="")
         except subprocess.TimeoutExpired as exc:
             return ExecResult(None, stdout=_text(exc.stdout), stderr=_text(exc.stderr),
-                              outcome="error", reason=f"timeout>{timeout_s}s")
+                              outcome="error", reason=f"timeout>{timeout_s}s",
+                              isolation="")
         if proc.returncode == 124:                 # coreutils timeout 的固定退出码
             return ExecResult(124, proc.stdout, proc.stderr, outcome="error",
                               reason=f"timeout>{timeout_s}s（容器内 timeout 触发）",
