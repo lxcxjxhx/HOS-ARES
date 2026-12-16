@@ -12,6 +12,16 @@
 | `replay-v1.schema.json` | `replay.json` | `mode: live / dry / offline` | 手写 JSON Schema，测试验证真实离线重放 |
 | `cli-parity-v1.schema.json` | `hos-ares parity --json` | 22 项能力矩阵 | 手写 JSON Schema，测试验证真实 CLI 输出 |
 | `cli-coverage-v1.schema.json` | `hos-ares coverage --json` | 14 类覆盖矩阵 | 手写 JSON Schema，测试验证 `build_report()` |
+| `platform-report-manifest-v1.schema.json` | `platform-report.manifest.json` | `version: 1` | 手写 JSON Schema，测试验证 `build_platform_manifest()` |
+
+## 非 JSON 命令的输出合同
+
+| 命令 | 输出 | 合同来源 |
+|---|---|---|
+| `run` | `report.md`、`findings.json`、`report.sarif`、`bounds.json`、`coverage.json`、`report.manifest.json`、`capsules/` | report / manifest schema 与 `tests/integration/test_three_pillars_e2e.py` |
+| `platform` | `platform-report.md`、`platform-report.manifest.json`、各资产运行目录 | platform manifest schema 与 `tests/integration/test_platform_e2e.py` |
+| `agent` | 文本动作与 SQLite 会话库 | `tests/unit/test_agent_cli.py` 等既有 CLI 测试 |
+| `chat` | 文本计划 / 工具流与 SQLite 会话库 | `tests/integration/test_three_pillars_e2e.py` 等既有测试 |
 
 ## 约束
 

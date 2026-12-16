@@ -12,7 +12,7 @@ import jsonschema  # type: ignore[import-untyped]
 from capsule_fixture import capsule
 from script_module import load_script_module  # noqa: E402
 
-from hos_ares.report.lint import build_manifest
+from hos_ares.report.lint import build_manifest, build_platform_manifest
 from hos_ares.report.render import FindingView, ReportInput, render_json
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -152,3 +152,10 @@ def test_coverage_cli_json_matches_frozen_schema() -> None:
 
     payload: Any = build_report([])
     _validate(_schema("cli-coverage-v1.schema.json"), payload)
+
+
+def test_platform_report_manifest_matches_frozen_schema() -> None:
+    manifest = build_platform_manifest(
+        markdown="# platform report\n", assets=2, generated="2026-12-17T00:00:00Z",
+    )
+    _validate(_schema("platform-report-manifest-v1.schema.json"), manifest)

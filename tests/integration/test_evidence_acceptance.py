@@ -234,10 +234,12 @@ def test_manifest_self_hash_catches_an_edited_hash(tmp_path: Path) -> None:
 def test_hunt_and_platform_manifests_carry_a_self_hash() -> None:
     import inspect
 
+    from hos_ares.report.lint import build_platform_manifest
     from hos_ares_cli import cmd_hunt, cmd_platform
 
     assert "manifest_sha256" in inspect.getsource(cmd_hunt.main)
-    assert "manifest_sha256" in inspect.getsource(cmd_platform.main)
+    assert "build_platform_manifest" in inspect.getsource(cmd_platform.main)
+    assert "manifest_sha256" in inspect.getsource(build_platform_manifest)
 
 
 # ── B338：造 capsule 必须走校验版 route_block ─────────────────────

@@ -52,11 +52,16 @@ def test_manifest_is_json_round_trippable() -> None:
 def test_platform_manifest_has_a_files_section() -> None:
     import inspect
 
+    from hos_ares.report.lint import build_platform_manifest
     from hos_ares_cli import cmd_platform
 
     src = inspect.getsource(cmd_platform.main)
-    assert '"files": {"platform-report.md": md_sha}' in src, src[-800:]
+    assert "build_platform_manifest" in src, "平台清单必须走共享构造器"
     assert "newline=chr(10)" in src, "写盘要固定 LF，否则哈希对不上"
+    manifest = build_platform_manifest(
+        markdown="# 平台汇总\n", assets=2, generated="2026-12-17T00:00:00Z",
+    )
+    assert manifest["files"]["platform-report.md"] == manifest["sections"]["markdown"]
 
 
 # ── B333：审计证据（bounds.json）也要进清单 ────────────────────

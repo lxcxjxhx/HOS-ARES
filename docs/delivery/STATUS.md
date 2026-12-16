@@ -1,6 +1,6 @@
 # HOS-ARES 状态总账
 
-> **最后更新**：2026-12-17（最新 B626；ledger-check 625 个唯一批次）。这份文件不带日期后缀——它随仓库一起演进，历史快照看 git log 或 `docs/delivery/final-acceptance-*.md`。
+> **最后更新**：2026-12-17（最新 B628；ledger-check 627 个唯一批次）。这份文件不带日期后缀——它随仓库一起演进，历史快照看 git log 或 `docs/delivery/final-acceptance-*.md`。
 
 一句话：**判定内核、三支柱、交付形态、界面与成片都已闭合且有证据；22 项对标 ✅22 / ◐0 / ❌0。**
 
@@ -44,7 +44,7 @@
 ## 2. 验收证据（2026-12-16 实测，数字全部当场复核）
 
 ```
-tests/unit                       2362 项（collect 实测）
+tests/unit                       2363 项（collect 实测）
 tests/integration                 528 项（collect 实测）
 verify                             14 项   全绿（含 mypy / mypy-tests / 各道 lint / release / 账本 / 结构）
 doctor                       21 ok / 0 fail / 4 skip

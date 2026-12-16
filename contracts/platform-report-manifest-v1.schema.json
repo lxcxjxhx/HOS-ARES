@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hos-ares.invalid/contracts/platform-report-manifest-v1.schema.json",
+  "title": "hos-ares.platform-report.manifest/v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "version",
+    "sections",
+    "files",
+    "report_sha256",
+    "assets",
+    "generated",
+    "manifest_sha256"
+  ],
+  "properties": {
+    "version": { "const": 1 },
+    "sections": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["markdown"],
+      "properties": {
+        "markdown": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+      }
+    },
+    "files": {
+      "type": "object",
+      "additionalProperties": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+      "required": ["platform-report.md"]
+    },
+    "report_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "assets": { "type": "integer", "minimum": 0 },
+    "generated": { "type": "string" },
+    "manifest_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+  }
+}

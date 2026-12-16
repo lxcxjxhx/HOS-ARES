@@ -665,23 +665,12 @@ def main(argv: list[str] | None = None) -> int:
     # 形状与 `hos_ares.report.lint.build_manifest` **对齐**（B257）：`version` + `sections`
     # + `report_sha256`，只是 sections 里只有 markdown——平台汇总没有三视图，
     # 别假装它有；这样同一个校验器能读两种清单，不用写两套。
-    import hashlib as _hashlib
+    from hos_ares.report.lint import build_platform_manifest
 
-    md_sha = _hashlib.sha256(body.encode("utf-8")).hexdigest()
-    manifest = {
-        "version": 1,
-        "sections": {"markdown": md_sha},
-        # 逐文件哈希（B317）：与 run 那一路同形，客户可直接 `sha256sum` 核。
-        "files": {"platform-report.md": md_sha},
-        "report_sha256": md_sha,
-        "assets": len(per_asset),
-        "generated": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
-    }
-    # 清单自哈希（B321）：与 run/hunt 同形
-    from hos_ares.report.lint import dumps_artifact as _dumps
-
-    manifest["manifest_sha256"] = _hashlib.sha256(
-        _dumps(manifest).encode("utf-8")).hexdigest()
+    manifest = build_platform_manifest(
+        markdown=body, assets=len(per_asset),
+        generated=time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+    )
     (out / "platform-report.manifest.json").write_text(
         json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8"
     )
