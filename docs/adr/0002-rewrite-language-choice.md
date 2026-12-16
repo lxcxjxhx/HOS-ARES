@@ -27,12 +27,14 @@
 
 ## Decision
 
-**尚未决定。** 在 G6 前完成以下评估后更新本 ADR：
+**尚未决定。** 评估计划见 [`docs/rewrite/spike-plan.md`](../rewrite/spike-plan.md)。在 G6 前完成以下评估后更新本 ADR：
 
 1. 用同一组 golden corpus 做 Go/Rust 最小内核 spike；
 2. 记录审批四态、证据链、容器隔离、报告 schema 的兼容性结果；
 3. 记录构建、启动、内存/性能、跨平台安装和团队上手成本；
 4. 明确迁移策略：默认采用 strangler 并行迁移，big-bang 重写不作为候选。
+
+2026-12-17 本机 Windows 与 WSL 均未检出 Go/Rust 工具链，计划已落盘但 spike 未执行；不得把计划当作语言选型结果。
 
 ## Consequences
 
