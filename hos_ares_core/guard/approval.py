@@ -117,10 +117,23 @@ class ApprovalGate:
 
     # ── 落库与留痕（B60）────────────────────────────────────────
     def _persist(self, record: ApprovalDecision, impact: Mapping[str, object] | None = None) -> None:
-        """写 ``approvals`` 行。``INSERT OR REPLACE``：同一 id 先 PENDING 后决策只留最终态。"""
+        """写 ``approvals`` 行。同一 id 先 PENDING 后决策只留最终态。
+
+        ``impact`` 只在申请时提供；决策路径省略它时必须沿用已落库的申请影响，
+        否则 ``INSERT OR REPLACE`` 会把审批人需要复核的上下文抹成 ``{}``。
+        """
         if self.store is None:
             return
         with self.store.lock:
+            impact_json = (
+                json.dumps(dict(impact), ensure_ascii=False, sort_keys=True)
+                if impact is not None else None
+            )
+            if impact_json is None:
+                existing = self.store.conn.execute(
+                    "SELECT impact_json FROM approvals WHERE id=?", (record.id,)
+                ).fetchone()
+                impact_json = str(existing[0]) if existing is not None else "{}"
             self.store.conn.execute(
                 "INSERT OR REPLACE INTO approvals"
                 " (id, task_id, action_class, impact_json, state, requested_at,"
@@ -128,7 +141,7 @@ class ApprovalGate:
                 " VALUES (?,?,?,?,?,?,?,?,?)",
                 (
                     record.id, self.task_id, record.action_class,
-                    json.dumps(dict(impact or {}), ensure_ascii=False, sort_keys=True),
+                    impact_json,
                     record.state.value, record.requested_at,
                     record.decided_at, record.decided_by, record.reason,
                 ),
@@ -208,6 +221,7 @@ class ApprovalGate:
             record.decided_by = by
             record.decided_at = now
             record.reason = reason or "self_approval"
+            self._persist(record)
             self._emit(record, ok=False, phase="decision",
                        extra={"denied": "self_approval"})
             raise PermissionError("审批不可自我批准：decided_by 不得等于 lease_owner")
