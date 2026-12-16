@@ -40,7 +40,7 @@ B454 就是这么把 `test_compare_transport` 当成 `test_bench_gates`，整轮
 加 `--junit-xml=out/junit.xml` 再读 `testcase` 的 `classname`/`name`，一步到位。
 
 **改「谁都会读」的文件，多加一步**：`pyproject.toml`、`packaging/`、常量表这类东西动过之后，
-跑 `verify.py --quick-tests`（12 项 + 2000 条单测，约 2 分钟）。不带 `--quick-tests` 的闸门只看 lint、
+跑 `verify.py --quick-tests`（14 项 + 单测，约 2 分钟）。不带 `--quick-tests` 的闸门只看 lint、
 账本与结构——B439 改了 `pyproject` 的包声明，三条打包用例红了，而当时闸门 12/12 全绿。
 `--with-tests` 是加上集成段的全量（本机约 1 小时），留给 CI。
 

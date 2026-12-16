@@ -1,8 +1,8 @@
-# HOS-ARES v0.5.0
+# HOS-ARES v0.5.0 (R00F05SP00)
 
 > 发布日期：2026-12-16
-> 版本号：`0.5.0`（`pyproject.toml`、CLI、MCP clientInfo 与安装器默认值一致）
-> 现场验证基线以 [`STATUS.md`](STATUS.md) 的运行结果为准。
+> 版本号：`0.5.0` ↔ 内部发布标识 `R00F05SP00`
+> 发布流程见 [`release-process.md`](release-process.md)；现场验证基线以 [`STATUS.md`](STATUS.md) 为准。
 
 ## 本版重点
 
@@ -37,7 +37,8 @@ python -m hos_ares_cli parity
 ```
 
 CI 工作流：`.github/workflows/verify.yml`。Windows 安装包由 tag 推送触发
-`.github/workflows/build-exe.yml`，构建自检后附到 GitHub Release。
+`.github/workflows/build-exe.yml`，构建自检后附到 GitHub Release；B620 起工作流同时写入
+`SHA256SUMS.txt`，Release 标题使用 `R00F00SP00` 映射后的发布标识。
 
 ## 已知边界
 

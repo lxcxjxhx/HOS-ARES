@@ -94,7 +94,7 @@ make installer-check
 ## 一条命令验完整仓
 
 ```bash
-python scripts/verify.py              # 快闸门（约 1 分钟）：mypy + 7 道 lint + 账本 + 计划结构 + bench 冒烟
+python scripts/verify.py              # 快闸门（约 1 分钟）：mypy + 7 道 lint + release 检查 + 账本 + 计划结构 + bench 冒烟
 python scripts/verify.py --with-tests # 追加分段 pytest（本机全量约 30 分钟）
 python scripts/verify.py --list       # 看清单
 ```
@@ -269,6 +269,7 @@ hos-ares chat
 | 22 项能力矩阵与对标口径 | `plan-hos-ares/H01-能力矩阵与对标口径.md` |
 | 25 批排期与判据 | `plan-hos-ares/H07-批次总表与排期.md` |
 | 二期接线（B60–B83） | `plan-hos-ares/H11`–`H25` |
+| 发布流程与版本规范 | `docs/delivery/release-process.md`、`CHANGELOG.md` |
 | 界面/成片说明 | `docs/delivery/console-tour.md`、`tour.md`、`terminal-tour.md` |
 | 包边界与 PR 流程 | `plan-hos-ares/H10-PR与文件管理.md` |
 

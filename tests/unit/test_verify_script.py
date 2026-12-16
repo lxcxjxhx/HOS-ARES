@@ -24,7 +24,7 @@ for extra in (ROOT, ROOT / "scripts"):
 
 
 EXPECTED = {
-    "mypy", "lint-noroute", "lint-nodata", "lint-ui",
+    "mypy", "mypy-tests", "release", "lint-noroute", "lint-nodata", "lint-ui",
     "lint-netimports", "lint-noleak", "spec-drift", "ledger", "plan",
     "plan-old-manifest",
 }
