@@ -32,15 +32,16 @@ def test_doc_lists_every_scene_the_script_emits() -> None:
 
 def test_doc_does_not_claim_three_scenes() -> None:
     doc = DOC.read_text(encoding="utf-8")
-    assert "三幕" not in doc, "脚本已是五幕，文档不许再写三幕"
-    assert "五幕" in doc
+    assert "三幕" not in doc, "脚本已是六幕，文档不许再写三幕"
+    assert "五幕" not in doc, "脚本已是六幕，文档不许再写五幕"
+    assert "六幕" in doc
 
 
 def test_doc_numbers_match_the_last_real_run() -> None:
     """行数/帧数/时长写错比不写更糟：读者会拿它当验收基线。"""
     doc = DOC.read_text(encoding="utf-8")
-    assert "95 行" in doc and "70 帧" in doc, "实测数字没跟上"
-    for stale in ("51 行", "42 帧", "96 行"):
+    assert "113 行" in doc and "84 帧" in doc and "29.73s" in doc, "实测数字没跟上"
+    for stale in "51 行|42 帧|96 行|95 行|70 帧|24.87s".split("|"):
         assert stale not in doc, f"还留着旧的实测数字：{stale}"
 
 

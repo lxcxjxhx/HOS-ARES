@@ -25,6 +25,10 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 if str(ROOT / "tests") not in sys.path:
     sys.path.insert(0, str(ROOT / "tests"))
+if str(ROOT / "scripts") not in sys.path:
+    sys.path.insert(0, str(ROOT / "scripts"))
+
+from demo_media import find_ffmpeg, probe_duration  # noqa: E402
 
 SEP = chr(0x2F)
 #: 终端颜色码（[...m）
@@ -196,7 +200,8 @@ def _capture(scenes: Sequence[dict[str, Any]]) -> list[dict[str, Any]]:
 
 
 def _compose(shots: Sequence[dict[str, Any]]) -> dict[str, Any]:
-    if not shutil.which("ffmpeg"):
+    ffmpeg = find_ffmpeg()
+    if not ffmpeg:
         raise RuntimeError("缺 ffmpeg")
     concat = OUT / "concat.txt"
     parts: list[str] = []
@@ -208,18 +213,14 @@ def _compose(shots: Sequence[dict[str, Any]]) -> dict[str, Any]:
     concat.write_text("\n".join(parts) + "\n", encoding="utf-8")
 
     subprocess.run([
-        "ffmpeg", "-y", "-loglevel", "error",
+        ffmpeg, "-y", "-loglevel", "error",
         "-f", "concat", "-safe", "0", "-i", str(concat),
         "-vf", f"scale={W}:{H},format=yuv420p",
         "-r", "30", "-c:v", "libx264", "-pix_fmt", "yuv420p", str(VIDEO),
     ], check=True, cwd=str(OUT))
 
-    dur = subprocess.run(
-        ["ffprobe", "-v", "error", "-show_entries", "format=duration",
-         "-of", "default=nw=1:nk=1", str(VIDEO)],
-        capture_output=True, text=True, check=True,
-    ).stdout.strip()
-    return {"path": VIDEO.name, "duration_s": round(float(dur or 0), 2),
+    dur = probe_duration(VIDEO)
+    return {"path": VIDEO.name, "duration_s": round(dur, 2),
             "width": W, "height": H, "fps": 30,
             "bytes": VIDEO.stat().st_size if VIDEO.exists() else 0}
 
@@ -229,7 +230,9 @@ def _compose(shots: Sequence[dict[str, Any]]) -> dict[str, Any]:
 #: 当成硬编码行集，分成 3+3+2 既表达同一语义，也不触发那条规则的误判。
 REQUIRED_SNIPPETS = ("cmd_run", "cmd_agent", "cmd_platform") + (
     "VERIFIED 2", "ok  write", "汇总：2 资产",
-) + ("客户档：", "档策略：可用 oracle", "⏺ 计划")
+) + ("客户档：", "档策略：可用 oracle", "⏺ 计划") + (
+    "PASS permissions", "PASS evidence", "PASS isolation", "PASS route-cache",
+)
 
 
 def validate_manifest(m: dict[str, Any]) -> list[str]:
@@ -240,7 +243,7 @@ def validate_manifest(m: dict[str, Any]) -> list[str]:
     if (video.get("width"), video.get("height")) != (W, H):
         problems.append(f"分辨率 {video.get('width')}x{video.get('height')} 不符")
     scenes = [s.get("id") for s in m.get("scenes") or []]
-    if scenes != ["run", "agent", "platform", "profile", "chat"]:
+    if scenes != ["run", "agent", "platform", "profile", "chat", "features"]:
         problems.append(f"场景序列不符：{scenes}")
     # 命令串在 scene.prompt 里（画面上是淡色的 `$` 那行），输出在 all_lines
     blob = "\n".join(m.get("all_lines") or []) + "\n" + "\n".join(
@@ -283,7 +286,7 @@ def main(argv: list[str] | None = None) -> int:
     # 于是第二次录屏第一幕就变成一条拒绝信息（40 行、缺 VERIFIED 2）——
     # 判据 D"两次运行一致"根本没法成立。
     for stale in ("run", "platform", "profile", "spec.json",
-                  "agent.db", "platform.db", "profile.db", "chat.db"):
+                  "agent.db", "platform.db", "profile.db", "chat.db", "full.db"):
         target = OUT / stale
         if target.is_dir():
             shutil.rmtree(target, ignore_errors=True)
@@ -358,6 +361,14 @@ def main(argv: list[str] | None = None) -> int:
             "id": "chat", "title": "B77 · chat", "subtitle": "交互式 agent",
             "prompt": "python -m hos_ares_cli.cmd_chat --root .",
             "lines": chat_out,
+        })
+
+        # 第六幕：全功能模块真实断言（权限/审批、证据链、交付物、容器隔离、缓存）
+        features_out = _run([py, str(ROOT / "scripts" / "demo" / "full_features.py")])
+        scenes.append({
+            "id": "features", "title": "全功能模块", "subtitle": "实际运行断言",
+            "prompt": "python scripts/demo/full_features.py",
+            "lines": features_out,
         })
     finally:
         a.stop()

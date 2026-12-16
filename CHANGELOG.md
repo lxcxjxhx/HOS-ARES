@@ -9,6 +9,11 @@ Internal release identifiers use `R<release:02>F<feature:02>SP<servicepack:02>`
 
 ## [Unreleased]
 
+### Added
+
+- Full-feature module acceptance script (`scripts/demo/full_features.py`) and a sixth terminal-tour scene covering permissions/approval persistence, evidence chain, deliverables, container isolation, and route cache.
+- Media helper for recording scripts: fallback to `imageio-ffmpeg` and ffmpeg-based duration parsing when `ffprobe` is unavailable.
+
 ## [0.5.0] - 2026-12-16
 
 ### Added

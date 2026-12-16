@@ -31,6 +31,7 @@ def _scenes() -> list[dict[str, object]]:
         {"id": "platform", "lines": 12, "prompt": "python -m hos_ares_cli.cmd_platform"},
         {"id": "profile", "lines": 9, "prompt": "VP_ASSET_WEB_01=<lab> ... --profile ..."},
         {"id": "chat", "lines": 8, "prompt": "python -m hos_ares_cli.cmd_chat --root ."},
+        {"id": "features", "lines": 10, "prompt": "python scripts/demo/full_features.py"},
     ]
 
 
@@ -46,7 +47,10 @@ def _good() -> dict[str, object]:
         ] + [
             "客户档：demo-a · DEMO-A-001 · ENG-2026-001",
             "档策略：可用 oracle 9 类 / 需审批 3 类",
-        ] + ["⏺ 计划  写 out/x.txt"],
+        ] + ["⏺ 计划  写 out/x.txt", "PASS permissions  default-deny"] + [
+            "PASS evidence  chain ok", "PASS isolation  container",
+            "PASS route-cache  single-flight",
+        ],
     }
 
 
@@ -87,7 +91,9 @@ def test_command_strings_count_from_prompt() -> None:
     m = _good()
     m["all_lines"] = [
         "结论：VERIFIED 2 / 共 5 项", " 1 ok  write  x", "汇总：2 资产",
-    ] + ["客户档：demo-a", "档策略：可用 oracle 9 类", "⏺ 计划  写 x"]
+    ] + ["客户档：demo-a", "档策略：可用 oracle 9 类", "⏺ 计划  写 x", "PASS permissions"] + [
+        "PASS evidence", "PASS isolation", "PASS route-cache",
+    ]
     assert _module().validate_manifest(m) == [], "prompt 已提供命令串，不应误判"
 
 
@@ -97,5 +103,5 @@ def test_recorded_manifest_is_valid() -> None:
         pytest.skip("尚无 out/demo/terminal/manifest.json：先跑 scripts/demo/record_terminal.py")
     data = json.loads(MANIFEST.read_text(encoding="utf-8"))
     assert _module().validate_manifest(data) == []
-    want = ["run", "agent", "platform"] + ["profile", "chat"]
+    want = ["run", "agent", "platform"] + ["profile", "chat", "features"]
     assert [s["id"] for s in data["scenes"]] == want

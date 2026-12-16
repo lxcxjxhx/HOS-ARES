@@ -1,6 +1,6 @@
 # 终端体验录屏（B69）
 
-一条命令产出五幕的**执行过程**视频（B267 更新：脚本新增了 `profile` 与 `chat` 两幕，文档这次跟上）：
+一条命令产出六幕的**执行过程**视频（B621 新增 `features` 全功能模块实际断言幕）：
 
 ```bash
 python scripts/demo/record_terminal.py
@@ -10,11 +10,11 @@ python scripts/demo/record_terminal.py
 
 | 文件 | 用途 |
 |---|---|
-| `terminal-tour.mp4` | 1280×720 / 24.9s / 五幕 |
-| `frames/` | 70 张逐帧 PNG（每幕 14 帧） |
+| `terminal-tour.mp4` | 1280×720 / 29.73s / 六幕 |
+| `frames/` | 84 张逐帧 PNG（每幕 14 帧） |
 | `manifest.json` | 场景、行数、关键行 —— **机器可判的那份** |
 
-## 五幕
+## 六幕
 
 | 幕 | 命令 | 画面里能看到 |
 |---|---|---|
@@ -23,6 +23,7 @@ python scripts/demo/record_terminal.py
 | 3 `platform` | `cmd_platform --targets a,b --require-approval --approve` | 审批 APPROVED / 两资产进度 / `汇总：2 资产` |
 | 4 `profile` | `cmd_platform --profile profiles/demo-a` | 客户档身份 / 档策略 / 按档跑完 |
 | 5 `chat` | `cmd_chat` | 计划 → 工具 → 结论，末行会话结束 |
+| 6 `features` | `python scripts/demo/full_features.py` | 权限/审批落库、证据链与篡改、交付物、WSL 容器隔离、路由缓存单飞：`8 PASS / 0 FAIL` |
 
 ![run 幕](../out/demo/terminal/frames/013-run-12.png)
 ![platform 幕](../out/demo/terminal/frames/040-platform-11.png)
@@ -34,7 +35,7 @@ python scripts/demo/record_terminal.py
 是。每一行都是**真命令的 stdout**：
 
 - 靶场由脚本起（`LabServer`，两个实例模拟两个资产）
-- 三条命令通过 `subprocess` 真跑，捕获 stdout
+- 六条命令通过 `subprocess` 真跑，捕获 stdout（第六幕直接调用真实模块并断言）
 - 行号可回溯到 `manifest.json` 的 `all_lines`
 
 **取数方式**：捕获 stdout → 渲染终端 HTML → 逐帧截图 → ffmpeg。
@@ -47,12 +48,12 @@ python scripts/demo/record_terminal.py
 | # | 判据 | 怎么验 |
 |---|---|---|
 | A | ≥12s、1280×720、H.264 | `validate_manifest` + `ffprobe` |
-| B | 五条命令串都在画面里 | `manifest.scenes[].prompt` |
-| C | 关键结果可见（`VERIFIED 2` / `ok  write` / `汇总：2 资产`） | `manifest.all_lines` |
+| B | 六条命令串都在画面里 | `manifest.scenes[].prompt` |
+| C | 关键结果可见（`VERIFIED 2` / `ok  write` / `汇总：2 资产` / `PASS permissions` / `PASS evidence` / `PASS isolation` / `PASS route-cache`） | `manifest.all_lines` |
 | D | 两次运行场景序列与行数一致 | 自动：脚本读上一轮 manifest 比对，结果写进 `repeatable` 字段（B268；不要求视频字节一致） |
 | E | 只连 `127.0.0.1` | 靶场由 `LabServer` 起在环回 |
 
-实测：`场景 ['run','agent','platform','profile','chat'] / 95 行 / 70 帧 / 24.87s`（1280×720 · 30fps · 451 KB）。
+实测：`场景 ['run','agent','platform','profile','chat','features'] / 113 行 / 84 帧 / 29.73s`（1280×720 · 30fps · 559 KB）。
 
 ## 期间踩到的三个坑（都写进了代码注释）
 
