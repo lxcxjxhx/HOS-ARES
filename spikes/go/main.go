@@ -274,6 +274,43 @@ func checkExecIsolation(corpus string) (map[string]string, error) {
 	return map[string]string{"default": doc.Default, "container": doc.Container, "non_container": doc.NonContainer}, nil
 }
 
+func checkReport(corpus string) (map[string]any, error) {
+	var input map[string]any
+	if err := readJSON(filepath.Join(corpus, "fixtures", "report-input-v1.json"), &input); err != nil {
+		return nil, err
+	}
+	findings, ok := input["findings"].([]any)
+	if !ok {
+		return nil, errors.New("report input missing findings")
+	}
+	byOutcome := map[string]int{}
+	bySeverity := map[string]int{}
+	byStrength := map[string]int{}
+	for _, raw := range findings {
+		item, ok := raw.(map[string]any)
+		if !ok {
+			return nil, errors.New("report finding is not an object")
+		}
+		if value, ok := item["outcome"].(string); ok {
+			byOutcome[value]++
+		}
+		if value, ok := item["severity"].(string); ok {
+			bySeverity[value]++
+		}
+		if route, ok := item["route"].(map[string]any); ok {
+			if value, ok := route["strength"].(string); ok {
+				byStrength[value]++
+			}
+		}
+	}
+	input["schema"] = "hos-ares.report/v1"
+	input["counts"] = map[string]any{
+		"total": len(findings), "by_outcome": byOutcome,
+		"by_severity": bySeverity, "by_strength": byStrength,
+	}
+	return input, nil
+}
+
 func main() {
 	corpus := flag.String("corpus", "../../contracts/corpus", "path to contracts/corpus")
 	flag.Parse()
@@ -292,10 +329,15 @@ func main() {
 		fmt.Fprintln(os.Stderr, "exec:", err)
 		os.Exit(1)
 	}
+	report, err := checkReport(*corpus)
+	if err != nil {
+		fmt.Fprintln(os.Stderr, "report:", err)
+		os.Exit(1)
+	}
 	result := map[string]any{
 		"language": "go", "approval_steps": steps, "approval_rows": rows,
 		"chain": chain, "tamper_detected": tamper, "exec_isolation": execResult,
-		"report": "not-run",
+		"report": report,
 	}
 	raw, err := json.MarshalIndent(result, "", "  ")
 	if err != nil {

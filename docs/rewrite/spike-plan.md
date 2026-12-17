@@ -88,15 +88,15 @@ hello  go-hello-ok / rust-hello-ok 均成功
 
 详见 [`toolchain-preflight.md`](toolchain-preflight.md)。Windows 原生工具链仍缺；spike 可先在 WSL 做语言评估，Windows 交付能力必须单独测量。专属凭据或环境变量不得写入记录。
 
-## 8. 初次部分 Spike 结果（B632）
+## 8. 初次 Spike 结果（B632 + B633）
 
-Go 与 Rust 已分别实现最小审批状态机、两节点胶囊哈希链和隔离诚实性读取，并用同一语料运行。两侧都通过已实现的三项，哈希逐字节一致；结果文件为 `out/spike-{go,rust}-result.json`，对照命令：
+Go 与 Rust 已分别实现最小审批状态机、两节点 capsule 哈希链、隔离诚实性读取与 findings 报告 JSON schema；结果文件为 `out/spike-{go,rust}-result.json`，严格对照命令通过：
 
 ```bash
 python scripts/check_spike_results.py \
-  --go out/spike-go-result.json --rust out/spike-rust-result.json --allow-partial
+  --go out/spike-go-result.json --rust out/spike-rust-result.json
 ```
 
-严格模式会把 `report=not-run` 报为未通过，因此当前仍是**部分实现**：报告 schema 渲染、SQLite 持久化、Windows 原生构建/测量尚未做；不能据此决定语言。Go 构建 2,514,142 B，Rust 未剥离构建 13,605,672 B，仅作原始记录，不能跨工具链直接比较发布体积。详见 `spikes/go/RESULT.md` 与 `spikes/rust/RESULT.md`。
+两侧哈希逐字节一致，审批步骤与规范化行、篡改检测、隔离语料、报告 schema 均对同一语料通过。Go 构建 2,514,142 B，Rust 未剥离构建 13,605,672 B，仅作原始记录，不能跨工具链直接比较发布体积。详见 `spikes/go/RESULT.md` 与 `spikes/rust/RESULT.md`。
 
-下一步补报告 schema/渲染、SQLite 适配和 Windows/启动/编译成本测量，再完成评分并更新 ADR-0002。
+仍未完成：Markdown/SARIF/manifest 渲染、SQLite 持久化驱动、Windows 原生构建、启动/编译/内存成本测量、评分表填写；不能据此决定语言。下一步补这些项，再更新 ADR-0002。

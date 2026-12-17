@@ -204,10 +204,45 @@ fn check_exec(corpus: &Path) -> Result<Map<String, Value>, String> {
     Ok(out)
 }
 
+fn check_report(corpus: &Path) -> Result<Value, String> {
+    let mut input = parse_value(&corpus.join("fixtures").join("report-input-v1.json"))?;
+    let findings = input["findings"].as_array().ok_or("report input missing findings")?.clone();
+    let mut by_outcome = Map::new();
+    let mut by_severity = Map::new();
+    let mut by_strength = Map::new();
+    let inc = |map: &mut Map<String, Value>, key: &str| {
+        let next = map.get(key).and_then(Value::as_i64).unwrap_or(0) + 1;
+        map.insert(key.to_string(), json!(next));
+    };
+    for raw in &findings {
+        let item = raw.as_object().ok_or("report finding is not an object")?;
+        if let Some(value) = item.get("outcome").and_then(Value::as_str) {
+            inc(&mut by_outcome, value);
+        }
+        if let Some(value) = item.get("severity").and_then(Value::as_str) {
+            inc(&mut by_severity, value);
+        }
+        if let Some(value) = item.get("route").and_then(Value::as_object)
+            .and_then(|route| route.get("strength"))
+            .and_then(Value::as_str) {
+            inc(&mut by_strength, value);
+        }
+    }
+    input["schema"] = json!("hos-ares.report/v1");
+    input["counts"] = json!({
+        "total": findings.len(),
+        "by_outcome": by_outcome,
+        "by_severity": by_severity,
+        "by_strength": by_strength
+    });
+    Ok(input)
+}
+
 fn run(corpus: &Path) -> Result<Value, String> {
     let (steps, rows) = check_approval(corpus)?;
     let (chain, tamper) = check_capsule_chain(corpus)?;
     let exec = check_exec(corpus)?;
+    let report = check_report(corpus)?;
     Ok(json!({
         "language": "rust",
         "approval_steps": steps,
@@ -215,7 +250,7 @@ fn run(corpus: &Path) -> Result<Value, String> {
         "chain": chain,
         "tamper_detected": tamper,
         "exec_isolation": exec,
-        "report": "not-run"
+        "report": report
     }))
 }
 
