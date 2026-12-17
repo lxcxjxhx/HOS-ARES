@@ -11,6 +11,7 @@ Internal release identifiers use `R<release:02>F<feature:02>SP<servicepack:02>`
 
 ### Added
 
+- G6 report manifest contract fixture and Go/Rust manifest hash verification; both candidates match the Python reference sections/files/report_sha256/manifest_sha256.
 - G6 raw Go/Rust spike measurements in `docs/rewrite/scorecard.md` (build/run/RSS, binary sizes, Windows cross-compile status).
 - G6 initial Go/Rust spike implementations under `spikes/`, capsule payload and report-input fixtures, and `scripts/check_spike_results.py`; both candidates pass approval, capsule-chain, isolation-honesty, findings report JSON schema and SQLite approval persistence checks.
 - `contracts/` frozen schemas for capsule v1.1, report findings v1, report and platform manifest v1, approval record v1, replay v1, and the `doctor`, `parity`, `coverage` JSON outputs; a generator for the capsule schema and a contract-freeze test suite.

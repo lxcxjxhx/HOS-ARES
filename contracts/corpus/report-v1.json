@@ -9,6 +9,21 @@
     "finding_count": 1,
     "manifest_version": 1,
     "manifest_sections": ["json", "markdown", "sarif"],
-    "manifest_files": ["bounds.json", "findings.json", "report.md", "report.sarif"]
+    "manifest_files": ["bounds.json", "findings.json", "report.md", "report.sarif"],
+    "manifest_expected": {
+      "version": 1,
+      "sections": {
+        "markdown": "d2f56516fd6c35644826ae6f1876a47870b7fa19acedac3e52fb6f2a94aa2624",
+        "sarif": "6acb21e01e0dd4c4e3e40b6031dca5dac8f9e41803e2fd7f96ab89f2404411bb",
+        "json": "4e31a8472f83fa9640146ce96bc601e155728ec3ecf630729310732329d3c0bf"
+      },
+      "files": {
+        "report.md": "d2f56516fd6c35644826ae6f1876a47870b7fa19acedac3e52fb6f2a94aa2624",
+        "findings.json": "4e31a8472f83fa9640146ce96bc601e155728ec3ecf630729310732329d3c0bf",
+        "report.sarif": "6acb21e01e0dd4c4e3e40b6031dca5dac8f9e41803e2fd7f96ab89f2404411bb"
+      },
+      "report_sha256": "a3413f5a0c24e6a9d7c91edae6b9f6d8bf4b57c7c3a742635a9835c90bbcf2b6",
+      "manifest_sha256": "662734d7ba7e6850157ca749c3c5482cc7546d6dc27e30513479963b0471771d"
+    }
   }
 }

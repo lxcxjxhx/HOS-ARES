@@ -31,7 +31,7 @@ cargo build --release --quiet                   # CARGO_TARGET_DIR 清空，crat
 
 `docs/rewrite/spike-plan.md` 的五维评分表**尚未填写最终分值**；语言选择仍保持 `docs/adr/0002-rewrite-language-choice.md` 的 Proposed 状态。缺少的最终证据：
 
-- Markdown/SARIF/manifest 的完整报告渲染与字节级合同；
+- Markdown/SARIF 的完整报告渲染（manifest 哈希已按 `report-manifest-input-v1.json` 与 Python 参考对齐）；
 - Windows 原生构建/运行与安装交付验证（Go 仅做交叉编译，Rust 目标未装）；
 - 正式稳定工具链版本下的对称构建基准；
 - HTTP、容器执行器、并发与错误恢复的候选用例。
