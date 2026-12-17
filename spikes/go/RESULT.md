@@ -6,8 +6,8 @@
 
 - 工具链：`go version go1.18.1 linux/amd64`（WSL Ubuntu 22.04）。
 - 构建：`go build -o out/spike-go-bin .`。
-- 二进制约 `2,514,142 B`（当前构建，不含 Windows 交叉编译验证）。
-- 实现使用 Go 标准库 `encoding/json`、`crypto/sha256`，无第三方模块依赖。
+- 二进制约 `7,082,016 B`（当前构建，不含 Windows 交叉编译验证）。
+- 实现使用 Go 标准库 `encoding/json`、`crypto/sha256` 与 `github.com/mattn/go-sqlite3 v1.14.22`（cgo）。
 
 ## 语料执行结果
 
@@ -27,10 +27,10 @@ python scripts/check_spike_results.py \
 | 篡改检测 | PASS：`true` |
 | 隔离诚实性语料 | PASS：默认空、容器 `container`、非容器 `job-object` |
 | report JSON | PASS：fixture 输入生成的 findings 对象通过 `report-v1.schema.json` 与语料期望字段 |
+| SQLite 审批落库 | PASS：建表、插入、关闭重开并回读，规范化行与语料一致 |
 
 ## 未完成项
 
 - report 仅覆盖 findings JSON schema；Markdown/SARIF/manifest 渲染未实现。
-- 审批状态机只在内存中维护，未接 SQLite 持久化驱动。
 - 未做 Windows 原生构建、启动耗时、内存与并发/HTTP 适配器测量。
 - 未修改 ADR-0002 的语言状态；仍需与 Rust 结果逐项比较后评审。

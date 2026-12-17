@@ -97,6 +97,6 @@ python scripts/check_spike_results.py \
   --go out/spike-go-result.json --rust out/spike-rust-result.json
 ```
 
-两侧哈希逐字节一致，审批步骤与规范化行、篡改检测、隔离语料、报告 schema 均对同一语料通过。Go 构建 2,514,142 B，Rust 未剥离构建 13,605,672 B，仅作原始记录，不能跨工具链直接比较发布体积。详见 `spikes/go/RESULT.md` 与 `spikes/rust/RESULT.md`。
+两侧哈希逐字节一致，审批步骤与规范化行、篡改检测、隔离语料、报告 schema、SQLite 建表写入与重开回读均对同一语料通过。Go 构建 7,082,016 B，Rust 未剥离构建 15,586,464 B，仅作原始记录，不能跨工具链直接比较发布体积。详见 `spikes/go/RESULT.md` 与 `spikes/rust/RESULT.md`。
 
-仍未完成：Markdown/SARIF/manifest 渲染、SQLite 持久化驱动、Windows 原生构建、启动/编译/内存成本测量、评分表填写；不能据此决定语言。下一步补这些项，再更新 ADR-0002。
+仍未完成：Markdown/SARIF/manifest 渲染、Windows 原生构建、启动/编译/内存成本测量、评分表填写；不能据此决定语言。下一步补这些项，再更新 ADR-0002。
