@@ -99,4 +99,6 @@ python scripts/check_spike_results.py \
 
 两侧哈希逐字节一致，审批步骤与规范化行、篡改检测、隔离语料、报告 schema、SQLite 建表写入与重开回读均对同一语料通过。Go 构建 7,082,016 B，Rust 未剥离构建 15,586,464 B，仅作原始记录，不能跨工具链直接比较发布体积。详见 `spikes/go/RESULT.md` 与 `spikes/rust/RESULT.md`。
 
-仍未完成：Markdown/SARIF/manifest 渲染、Windows 原生构建、启动/编译/内存成本测量、评分表填写；不能据此决定语言。下一步补这些项，再更新 ADR-0002。
+已记录原始测量于 [`scorecard.md`](scorecard.md)：Go 构建 49.43s / 运行中位 0.06s / RSS 5,688 KB，Rust 构建 30.16s / 运行中位 0.08s / RSS 4,436 KB；Go Windows 交叉构建成功，Rust Windows 目标未安装。缓存状态不完全对称，仍是预检工具链，不能据此决定语言。
+
+仍未完成：Markdown/SARIF/manifest 渲染、Windows 原生 Rust 构建、正式工具链对称基准、HTTP/容器/并发适配与最终评分；ADR-0002 仍为 Proposed。
