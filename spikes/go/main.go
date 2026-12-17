@@ -3,6 +3,7 @@ package main
 import (
 	"bytes"
 	"crypto/sha256"
+	"database/sql"
 	"encoding/hex"
 	"encoding/json"
 	"errors"
@@ -10,6 +11,8 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+
+	_ "github.com/mattn/go-sqlite3"
 )
 
 type Step struct {
@@ -192,7 +195,82 @@ func checkApproval(corpus string) (map[string]string, []Row, error) {
 			return nil, nil, fmt.Errorf("step %s: got %q want %q", step.Name, got, step.Expect)
 		}
 	}
-	return observed, gate.rows(), nil
+	persisted, err := persistRows(gate.rows())
+	if err != nil {
+		return nil, nil, err
+	}
+	return observed, persisted, nil
+}
+
+func persistRows(rows []Row) ([]Row, error) {
+	file, err := os.CreateTemp("", "hos-ares-go-*.sqlite")
+	if err != nil {
+		return nil, err
+	}
+	path := file.Name()
+	if err := file.Close(); err != nil {
+		return nil, err
+	}
+	defer os.Remove(path)
+
+	db, err := sql.Open("sqlite3", path)
+	if err != nil {
+		return nil, err
+	}
+	if _, err = db.Exec(`CREATE TABLE approvals (
+		id TEXT PRIMARY KEY, task_id TEXT NOT NULL, action_class TEXT NOT NULL,
+		impact_json TEXT NOT NULL, state TEXT NOT NULL, requested_at INTEGER NOT NULL,
+		decided_at INTEGER, decided_by TEXT, reason TEXT)`); err != nil {
+		db.Close()
+		return nil, err
+	}
+	for i, row := range rows {
+		impact, err := json.Marshal(row.Impact)
+		if err != nil {
+			db.Close()
+			return nil, err
+		}
+		if _, err = db.Exec(
+			"INSERT INTO approvals (id, task_id, action_class, impact_json, state, requested_at, decided_at, decided_by, reason) VALUES (?,?,?,?,?,?,?,?,?)",
+			fmt.Sprintf("id-%d", i+1), "T-CORPUS", row.ActionClass, string(impact),
+			row.State, int64(i), nil, row.DecidedBy, row.Reason,
+		); err != nil {
+			db.Close()
+			return nil, err
+		}
+	}
+	if err = db.Close(); err != nil {
+		return nil, err
+	}
+	readDB, err := sql.Open("sqlite3", path)
+	if err != nil {
+		return nil, err
+	}
+	defer readDB.Close()
+	result, err := readDB.Query(
+		"SELECT action_class, impact_json, state, decided_by, reason FROM approvals ORDER BY rowid",
+	)
+	if err != nil {
+		return nil, err
+	}
+	defer result.Close()
+	out := make([]Row, 0, len(rows))
+	for result.Next() {
+		var row Row
+		var impactJSON, decidedBy string
+		if err := result.Scan(&row.ActionClass, &impactJSON, &row.State, &decidedBy, &row.Reason); err != nil {
+			return nil, err
+		}
+		if err := json.Unmarshal([]byte(impactJSON), &row.Impact); err != nil {
+			return nil, err
+		}
+		row.DecidedBy = decidedBy
+		out = append(out, row)
+	}
+	if err := result.Err(); err != nil {
+		return nil, err
+	}
+	return out, nil
 }
 
 func checkCapsuleChain(corpus string) ([]map[string]string, bool, error) {
@@ -337,7 +415,7 @@ func main() {
 	result := map[string]any{
 		"language": "go", "approval_steps": steps, "approval_rows": rows,
 		"chain": chain, "tamper_detected": tamper, "exec_isolation": execResult,
-		"report": report,
+		"report": report, "sqlite": "pass",
 	}
 	raw, err := json.MarshalIndent(result, "", "  ")
 	if err != nil {

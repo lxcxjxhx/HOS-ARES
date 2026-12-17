@@ -1,3 +1,4 @@
+use rusqlite::{params, Connection};
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Map, Value};
 use sha2::{Digest, Sha256};
@@ -148,7 +149,58 @@ fn check_approval(corpus: &Path) -> Result<(Map<String, Value>, Vec<Row>), Strin
         }
         observed.insert(step.name.clone(), Value::String(got));
     }
-    Ok((observed, gate.rows()))
+    let persisted = persist_rows(&gate.rows())?;
+    Ok((observed, persisted))
+}
+
+fn persist_rows(rows: &[Row]) -> Result<Vec<Row>, String> {
+    let path = std::env::temp_dir().join(format!("hos-ares-rust-{}.sqlite", std::process::id()));
+    if path.exists() {
+        let _ = fs::remove_file(&path);
+    }
+    let conn = Connection::open(&path).map_err(|e| format!("sqlite open: {e}"))?;
+    conn.execute_batch(
+        "CREATE TABLE approvals (
+            id TEXT PRIMARY KEY, task_id TEXT NOT NULL, action_class TEXT NOT NULL,
+            impact_json TEXT NOT NULL, state TEXT NOT NULL, requested_at INTEGER NOT NULL,
+            decided_at INTEGER, decided_by TEXT, reason TEXT
+        )",
+    ).map_err(|e| format!("sqlite schema: {e}"))?;
+    for (index, row) in rows.iter().enumerate() {
+        let impact = serde_json::to_string(&row.impact).map_err(|e| format!("sqlite impact: {e}"))?;
+        conn.execute(
+            "INSERT INTO approvals (id, task_id, action_class, impact_json, state, requested_at, decided_at, decided_by, reason) VALUES (?1,?2,?3,?4,?5,?6,?7,?8,?9)",
+            params![
+                format!("id-{}", index + 1), "T-CORPUS", row.action_class, impact, row.state,
+                index as i64, Option::<i64>::None, row.decided_by, row.reason
+            ],
+        ).map_err(|e| format!("sqlite insert: {e}"))?;
+    }
+    drop(conn);
+    let read = Connection::open(&path).map_err(|e| format!("sqlite reopen: {e}"))?;
+    let mut stmt = read.prepare(
+        "SELECT action_class, impact_json, state, decided_by, reason FROM approvals ORDER BY rowid",
+    ).map_err(|e| format!("sqlite select: {e}"))?;
+    let mapped = stmt.query_map([], |row| {
+        Ok((
+            row.get::<_, String>(0)?,
+            row.get::<_, String>(1)?,
+            row.get::<_, String>(2)?,
+            row.get::<_, String>(3)?,
+            row.get::<_, String>(4)?,
+        ))
+    }).map_err(|e| format!("sqlite query: {e}"))?;
+    let mut out = Vec::new();
+    for item in mapped {
+        let (action_class, impact_json, state, decided_by, reason) =
+            item.map_err(|e| format!("sqlite row: {e}"))?;
+        let impact: Value = serde_json::from_str(&impact_json).map_err(|e| format!("sqlite impact json: {e}"))?;
+        out.push(Row { action_class, impact, state, decided_by, reason });
+    }
+    drop(stmt);
+    drop(read);
+    let _ = fs::remove_file(&path);
+    Ok(out)
 }
 
 fn check_capsule_chain(corpus: &Path) -> Result<(Vec<Value>, bool), String> {
@@ -250,7 +302,8 @@ fn run(corpus: &Path) -> Result<Value, String> {
         "chain": chain,
         "tamper_detected": tamper,
         "exec_isolation": exec,
-        "report": report
+        "report": report,
+        "sqlite": "pass"
     }))
 }
 

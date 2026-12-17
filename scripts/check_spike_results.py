@@ -42,6 +42,8 @@ def check(
         problems.append("tamper_detected != corpus")
     if result.get("exec_isolation") != expected_exec:
         problems.append("exec_isolation != corpus")
+    if result.get("sqlite") != "pass":
+        problems.append("sqlite != pass")
     report = result.get("report")
     if report == "not-run":
         if not allow_partial:
