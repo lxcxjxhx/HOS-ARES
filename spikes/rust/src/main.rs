@@ -39,6 +39,40 @@ struct Row {
     reason: String,
 }
 
+#[derive(Serialize)]
+struct ManifestSections {
+    markdown: String,
+    sarif: String,
+    json: String,
+}
+
+#[derive(Serialize)]
+struct ManifestFiles {
+    #[serde(rename = "report.md")]
+    report_md: String,
+    #[serde(rename = "findings.json")]
+    findings_json: String,
+    #[serde(rename = "report.sarif")]
+    report_sarif: String,
+}
+
+#[derive(Serialize)]
+struct ManifestBody {
+    version: u8,
+    sections: ManifestSections,
+    files: ManifestFiles,
+    report_sha256: String,
+}
+
+#[derive(Serialize)]
+struct Manifest {
+    version: u8,
+    sections: ManifestSections,
+    files: ManifestFiles,
+    report_sha256: String,
+    manifest_sha256: String,
+}
+
 struct Record {
     action_class: String,
     impact: Value,
@@ -256,6 +290,40 @@ fn check_exec(corpus: &Path) -> Result<Map<String, Value>, String> {
     Ok(out)
 }
 
+fn check_manifest(corpus: &Path) -> Result<Manifest, String> {
+    let input = parse_value(&corpus.join("fixtures").join("report-manifest-input-v1.json"))?;
+    let markdown = input["markdown"].as_str().ok_or("manifest markdown missing")?;
+    let json_text = serde_json::to_string_pretty(&input["findings"]).map_err(|e| format!("manifest findings: {e}"))?;
+    let sarif_text = serde_json::to_string_pretty(&input["sarif"]).map_err(|e| format!("manifest sarif: {e}"))?;
+    let sections = ManifestSections {
+        markdown: sha256_hex(markdown.as_bytes()),
+        sarif: sha256_hex(sarif_text.as_bytes()),
+        json: sha256_hex(json_text.as_bytes()),
+    };
+    let total_text = format!("{}{}{}", sections.json, sections.markdown, sections.sarif);
+    let total = sha256_hex(total_text.as_bytes());
+    let files = ManifestFiles {
+        report_md: sections.markdown.clone(),
+        findings_json: sections.json.clone(),
+        report_sarif: sections.sarif.clone(),
+    };
+    let body = ManifestBody {
+        version: 1,
+        sections,
+        files,
+        report_sha256: total,
+    };
+    let body_text = serde_json::to_string_pretty(&body).map_err(|e| format!("manifest body: {e}"))?;
+    let manifest_sha = sha256_hex(body_text.as_bytes());
+    Ok(Manifest {
+        version: body.version,
+        sections: body.sections,
+        files: body.files,
+        report_sha256: body.report_sha256,
+        manifest_sha256: manifest_sha,
+    })
+}
+
 fn check_report(corpus: &Path) -> Result<Value, String> {
     let mut input = parse_value(&corpus.join("fixtures").join("report-input-v1.json"))?;
     let findings = input["findings"].as_array().ok_or("report input missing findings")?.clone();
@@ -295,6 +363,7 @@ fn run(corpus: &Path) -> Result<Value, String> {
     let (chain, tamper) = check_capsule_chain(corpus)?;
     let exec = check_exec(corpus)?;
     let report = check_report(corpus)?;
+    let manifest = check_manifest(corpus)?;
     Ok(json!({
         "language": "rust",
         "approval_steps": steps,
@@ -303,6 +372,7 @@ fn run(corpus: &Path) -> Result<Value, String> {
         "tamper_detected": tamper,
         "exec_isolation": exec,
         "report": report,
+        "manifest": manifest,
         "sqlite": "pass"
     }))
 }

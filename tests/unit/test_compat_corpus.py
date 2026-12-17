@@ -112,6 +112,17 @@ def test_report_corpus_matches_reference() -> None:
     assert sorted(manifest["files"]) == sorted(expected["manifest_files"])
 
 
+def test_report_manifest_fixture_matches_reference() -> None:
+    fixture: Any = json.loads(
+        (CORPUS / "fixtures" / "report-manifest-input-v1.json").read_text(encoding="utf-8")
+    )
+    expected = _load("report-v1.json")["expected"]["manifest_expected"]
+    manifest = build_manifest(
+        markdown=fixture["markdown"], sarif=fixture["sarif"], js=fixture["findings"],
+    )
+    assert manifest == expected
+
+
 def test_exec_isolation_corpus_is_honest() -> None:
     data = _load("exec-isolation-v1.json")
     result = ExecResult(exit_code=0)

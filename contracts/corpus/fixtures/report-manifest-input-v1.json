@@ -1,0 +1,11 @@
+{
+  "markdown": "# report\n",
+  "findings": {
+    "findings": [],
+    "schema": "hos-ares.report/v1"
+  },
+  "sarif": {
+    "runs": [],
+    "version": "2.1.0"
+  }
+}

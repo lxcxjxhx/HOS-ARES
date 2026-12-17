@@ -101,4 +101,4 @@ python scripts/check_spike_results.py \
 
 已记录原始测量于 [`scorecard.md`](scorecard.md)：Go 构建 49.43s / 运行中位 0.06s / RSS 5,688 KB，Rust 构建 30.16s / 运行中位 0.08s / RSS 4,436 KB；Go Windows 交叉构建成功，Rust Windows 目标未安装。缓存状态不完全对称，仍是预检工具链，不能据此决定语言。
 
-仍未完成：Markdown/SARIF/manifest 渲染、Windows 原生 Rust 构建、正式工具链对称基准、HTTP/容器/并发适配与最终评分；ADR-0002 仍为 Proposed。
+report manifest 已按 `report-manifest-input-v1.json` 与 Python 参考对齐（sections/files/report_sha256/manifest_sha256 全部一致）；仍未完成：Markdown/SARIF 完整渲染、Windows 原生 Rust 构建、正式工具链对称基准、HTTP/容器/并发适配与最终评分；ADR-0002 仍为 Proposed。

@@ -21,6 +21,7 @@ def _load(path: Path) -> dict[str, Any]:
 def check(
     language: str, result: Mapping[str, Any], corpus: Mapping[str, Any],
     *, report_schema: Mapping[str, Any] | None = None,
+    manifest_schema: Mapping[str, Any] | None = None,
     allow_partial: bool = False,
 ) -> list[str]:
     expected_steps = {str(step["name"]): str(step["expect"]) for step in corpus["steps"]}
@@ -75,6 +76,17 @@ def check(
                     problems.append("report outcome != corpus")
         if len(findings or []) != expected["finding_count"]:
             problems.append("report finding_count != corpus")
+    manifest = result.get("manifest")
+    if not isinstance(manifest, dict):
+        problems.append("manifest missing or not an object")
+    else:
+        if manifest_schema is not None:
+            try:
+                jsonschema.validate(instance=manifest, schema=dict(manifest_schema))
+            except jsonschema.ValidationError as exc:
+                problems.append(f"manifest schema: {exc.message[:160]}")
+        if manifest != corpus["manifest_expected"]:
+            problems.append("manifest != corpus")
     return problems
 
 
@@ -98,17 +110,19 @@ def main() -> int:
     approval, capsule, exec_doc = _corpus(root)
     report_expected = _load(root / "contracts" / "corpus" / "report-v1.json")["expected"]
     report_schema = _load(root / "contracts" / "report-v1.schema.json")
+    manifest_schema = _load(root / "contracts" / "report-manifest-v1.schema.json")
     merged = {
         **approval,
         **capsule,
         "exec_isolation": exec_doc,
         "report_expected": report_expected,
+        "manifest_expected": report_expected["manifest_expected"],
     }
     failed = 0
     for language, path in (("go", Path(args.go)), ("rust", Path(args.rust))):
         problems = check(
             language, _load(path), merged, report_schema=report_schema,
-            allow_partial=args.allow_partial,
+            manifest_schema=manifest_schema, allow_partial=args.allow_partial,
         )
         for problem in problems:
             print(f"{language}: {problem}")

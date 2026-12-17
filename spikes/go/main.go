@@ -55,6 +55,33 @@ type Row struct {
 	Reason      string         `json:"reason"`
 }
 
+type ManifestSections struct {
+	Markdown string `json:"markdown"`
+	Sarif    string `json:"sarif"`
+	JSON     string `json:"json"`
+}
+
+type ManifestFiles struct {
+	ReportMD     string `json:"report.md"`
+	FindingsJSON string `json:"findings.json"`
+	ReportSarif  string `json:"report.sarif"`
+}
+
+type ManifestBody struct {
+	Version      int              `json:"version"`
+	Sections     ManifestSections `json:"sections"`
+	Files        ManifestFiles    `json:"files"`
+	ReportSHA256 string           `json:"report_sha256"`
+}
+
+type Manifest struct {
+	Version        int              `json:"version"`
+	Sections       ManifestSections `json:"sections"`
+	Files          ManifestFiles    `json:"files"`
+	ReportSHA256   string           `json:"report_sha256"`
+	ManifestSHA256 string           `json:"manifest_sha256"`
+}
+
 type Gate struct {
 	allowed map[string]bool
 	records []*Record
@@ -155,6 +182,54 @@ func canonical(v any) ([]byte, error) {
 func sha256Hex(data []byte) string {
 	sum := sha256.Sum256(data)
 	return hex.EncodeToString(sum[:])
+}
+
+func prettyJSON(v any) (string, error) {
+	var buf bytes.Buffer
+	enc := json.NewEncoder(&buf)
+	enc.SetEscapeHTML(false)
+	enc.SetIndent("", "  ")
+	if err := enc.Encode(v); err != nil {
+		return "", err
+	}
+	return string(bytes.TrimSuffix(buf.Bytes(), []byte("\n"))), nil
+}
+
+func checkManifest(corpus string) (Manifest, error) {
+	var input struct {
+		Markdown string         `json:"markdown"`
+		Findings map[string]any `json:"findings"`
+		Sarif    map[string]any `json:"sarif"`
+	}
+	if err := readJSON(filepath.Join(corpus, "fixtures", "report-manifest-input-v1.json"), &input); err != nil {
+		return Manifest{}, err
+	}
+	jsonText, err := prettyJSON(input.Findings)
+	if err != nil {
+		return Manifest{}, err
+	}
+	sarifText, err := prettyJSON(input.Sarif)
+	if err != nil {
+		return Manifest{}, err
+	}
+	sections := ManifestSections{
+		Markdown: sha256Hex([]byte(input.Markdown)),
+		Sarif:    sha256Hex([]byte(sarifText)),
+		JSON:     sha256Hex([]byte(jsonText)),
+	}
+	total := sha256Hex([]byte(sections.JSON + sections.Markdown + sections.Sarif))
+	files := ManifestFiles{
+		ReportMD: sections.Markdown, FindingsJSON: sections.JSON, ReportSarif: sections.Sarif,
+	}
+	body := ManifestBody{Version: 1, Sections: sections, Files: files, ReportSHA256: total}
+	bodyText, err := prettyJSON(body)
+	if err != nil {
+		return Manifest{}, err
+	}
+	return Manifest{
+		Version: 1, Sections: sections, Files: files, ReportSHA256: total,
+		ManifestSHA256: sha256Hex([]byte(bodyText)),
+	}, nil
 }
 
 func checkApproval(corpus string) (map[string]string, []Row, error) {
@@ -412,10 +487,15 @@ func main() {
 		fmt.Fprintln(os.Stderr, "report:", err)
 		os.Exit(1)
 	}
+	manifest, err := checkManifest(*corpus)
+	if err != nil {
+		fmt.Fprintln(os.Stderr, "manifest:", err)
+		os.Exit(1)
+	}
 	result := map[string]any{
 		"language": "go", "approval_steps": steps, "approval_rows": rows,
 		"chain": chain, "tamper_detected": tamper, "exec_isolation": execResult,
-		"report": report, "sqlite": "pass",
+		"report": report, "manifest": manifest, "sqlite": "pass",
 	}
 	raw, err := json.MarshalIndent(result, "", "  ")
 	if err != nil {
