@@ -14,10 +14,10 @@
 ```bash
 out/spike-go-bin --corpus contracts/corpus > out/spike-go-result.json
 python scripts/check_spike_results.py \
-  --go out/spike-go-result.json --rust out/spike-rust-result.json --allow-partial
+  --go out/spike-go-result.json --rust out/spike-rust-result.json
 ```
 
-`go: PASS`（部分范围）：
+`go: PASS`（当前语料范围）：
 
 | 检查 | 结果 |
 |---|---|
@@ -26,11 +26,11 @@ python scripts/check_spike_results.py \
 | 两节点 capsule 链哈希 | PASS：`53e4e9ad...` → `70cce429...` |
 | 篡改检测 | PASS：`true` |
 | 隔离诚实性语料 | PASS：默认空、容器 `container`、非容器 `job-object` |
-| report 语料 | `not-run`（未实现报告渲染） |
+| report JSON | PASS：fixture 输入生成的 findings 对象通过 `report-v1.schema.json` 与语料期望字段 |
 
 ## 未完成项
 
-- 未实现 report schema/报告渲染；严格 spike 检查因此未通过。
+- report 仅覆盖 findings JSON schema；Markdown/SARIF/manifest 渲染未实现。
 - 审批状态机只在内存中维护，未接 SQLite 持久化驱动。
 - 未做 Windows 原生构建、启动耗时、内存与并发/HTTP 适配器测量。
 - 未修改 ADR-0002 的语言状态；仍需与 Rust 结果逐项比较后评审。

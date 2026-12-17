@@ -7,6 +7,8 @@ import json
 from pathlib import Path
 from typing import Any, Mapping
 
+import jsonschema  # type: ignore[import-untyped]
+
 ROOT = Path(__file__).resolve().parents[1]
 
 
@@ -18,7 +20,8 @@ def _load(path: Path) -> dict[str, Any]:
 
 def check(
     language: str, result: Mapping[str, Any], corpus: Mapping[str, Any],
-    *, allow_partial: bool = False,
+    *, report_schema: Mapping[str, Any] | None = None,
+    allow_partial: bool = False,
 ) -> list[str]:
     expected_steps = {str(step["name"]): str(step["expect"]) for step in corpus["steps"]}
     expected_exec = {
@@ -39,8 +42,37 @@ def check(
         problems.append("tamper_detected != corpus")
     if result.get("exec_isolation") != expected_exec:
         problems.append("exec_isolation != corpus")
-    if result.get("report") == "not-run" and not allow_partial:
-        problems.append("report=not-run (partial spike, not language decision ready)")
+    report = result.get("report")
+    if report == "not-run":
+        if not allow_partial:
+            problems.append("report=not-run (partial spike, not language decision ready)")
+    elif not isinstance(report, dict):
+        problems.append("report missing or not an object")
+    else:
+        if report_schema is not None:
+            try:
+                jsonschema.validate(instance=report, schema=dict(report_schema))
+            except jsonschema.ValidationError as exc:
+                problems.append(f"report schema: {exc.message[:160]}")
+        expected = corpus["report_expected"]
+        if report.get("schema") != expected["report_schema"]:
+            problems.append("report.schema != corpus")
+        findings = report.get("findings")
+        if not isinstance(findings, list) or not findings:
+            problems.append("report.findings empty")
+        else:
+            first = findings[0]
+            if not isinstance(first, dict):
+                problems.append("report.findings[0] not object")
+            else:
+                if first.get("id") != expected["finding_id"]:
+                    problems.append("report finding id != corpus")
+                if first.get("ruleId") != expected["rule_id"]:
+                    problems.append("report ruleId != corpus")
+                if first.get("outcome") != expected["outcome"]:
+                    problems.append("report outcome != corpus")
+        if len(findings or []) != expected["finding_count"]:
+            problems.append("report finding_count != corpus")
     return problems
 
 
@@ -60,15 +92,22 @@ def main() -> int:
     parser.add_argument("--root", default=str(ROOT))
     parser.add_argument("--allow-partial", action="store_true")
     args = parser.parse_args()
-    approval, capsule, exec_doc = _corpus(Path(args.root))
+    root = Path(args.root)
+    approval, capsule, exec_doc = _corpus(root)
+    report_expected = _load(root / "contracts" / "corpus" / "report-v1.json")["expected"]
+    report_schema = _load(root / "contracts" / "report-v1.schema.json")
     merged = {
         **approval,
         **capsule,
         "exec_isolation": exec_doc,
+        "report_expected": report_expected,
     }
     failed = 0
     for language, path in (("go", Path(args.go)), ("rust", Path(args.rust))):
-        problems = check(language, _load(path), merged, allow_partial=args.allow_partial)
+        problems = check(
+            language, _load(path), merged, report_schema=report_schema,
+            allow_partial=args.allow_partial,
+        )
         for problem in problems:
             print(f"{language}: {problem}")
         if problems:

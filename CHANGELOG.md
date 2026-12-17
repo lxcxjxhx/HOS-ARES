@@ -11,7 +11,7 @@ Internal release identifiers use `R<release:02>F<feature:02>SP<servicepack:02>`
 
 ### Added
 
-- G6 initial Go/Rust spike implementations under `spikes/`, capsule payload fixtures, and `scripts/check_spike_results.py`; both candidates pass approval, capsule-chain and isolation-honesty corpus checks with report explicitly `not-run`.
+- G6 initial Go/Rust spike implementations under `spikes/`, capsule payload and report-input fixtures, and `scripts/check_spike_results.py`; both candidates pass approval, capsule-chain, isolation-honesty and findings report JSON schema corpus checks.
 - `contracts/` frozen schemas for capsule v1.1, report findings v1, report and platform manifest v1, approval record v1, replay v1, and the `doctor`, `parity`, `coverage` JSON outputs; a generator for the capsule schema and a contract-freeze test suite.
 - Shared `build_platform_manifest` helper for the platform report manifest; contract docs for non-JSON CLI outputs.
 - G6 compatibility corpus under `contracts/corpus/` for approval flow, capsule hash chain, report views, and executor isolation honesty, driven by `tests/unit/test_compat_corpus.py`.

@@ -21,10 +21,10 @@ cd ../rust
 cargo build --release
 target/release/hos-ares-spike --corpus ../../contracts/corpus > ../../out/spike-rust-result.json
 
-# 对照语料（部分实现阶段加 --allow-partial）
+# 对照语料（严格模式）
 cd ../..
 python scripts/check_spike_results.py \
-  --go out/spike-go-result.json --rust out/spike-rust-result.json --allow-partial
+  --go out/spike-go-result.json --rust out/spike-rust-result.json
 ```
 
-当前只完成了审批状态机、两节点证据链和隔离诚实性；`report` 明确输出 `not-run`，因此默认严格检查仍不通过，不能作为语言选型结论。
+当前已完成审批状态机、两节点证据链、隔离诚实性与 findings 报告 JSON schema；Markdown/SARIF/manifest、SQLite 持久化与 Windows/成本测量仍未完成，不能作为语言选型结论。
