@@ -86,4 +86,17 @@ Rust   rustc 1.75.0 / cargo 1.75.0
 hello  go-hello-ok / rust-hello-ok 均成功
 ```
 
-详见 [`toolchain-preflight.md`](toolchain-preflight.md)。Windows 原生工具链仍缺；spike 可先在 WSL 做语言评估，Windows 交付能力必须单独测量。专属凭据或环境变量不得写入记录。下一步为两个候选创建独立目录和最小执行命令；当前仍未产生任何语言候选实现。
+详见 [`toolchain-preflight.md`](toolchain-preflight.md)。Windows 原生工具链仍缺；spike 可先在 WSL 做语言评估，Windows 交付能力必须单独测量。专属凭据或环境变量不得写入记录。
+
+## 8. 初次部分 Spike 结果（B632）
+
+Go 与 Rust 已分别实现最小审批状态机、两节点胶囊哈希链和隔离诚实性读取，并用同一语料运行。两侧都通过已实现的三项，哈希逐字节一致；结果文件为 `out/spike-{go,rust}-result.json`，对照命令：
+
+```bash
+python scripts/check_spike_results.py \
+  --go out/spike-go-result.json --rust out/spike-rust-result.json --allow-partial
+```
+
+严格模式会把 `report=not-run` 报为未通过，因此当前仍是**部分实现**：报告 schema 渲染、SQLite 持久化、Windows 原生构建/测量尚未做；不能据此决定语言。Go 构建 2,514,142 B，Rust 未剥离构建 13,605,672 B，仅作原始记录，不能跨工具链直接比较发布体积。详见 `spikes/go/RESULT.md` 与 `spikes/rust/RESULT.md`。
+
+下一步补报告 schema/渲染、SQLite 适配和 Windows/启动/编译成本测量，再完成评分并更新 ADR-0002。

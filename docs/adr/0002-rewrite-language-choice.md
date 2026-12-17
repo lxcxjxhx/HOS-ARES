@@ -34,7 +34,7 @@
 3. 记录构建、启动、内存/性能、跨平台安装和团队上手成本；
 4. 明确迁移策略：默认采用 strangler 并行迁移，big-bang 重写不作为候选。
 
-2026-12-17 预检：WSL Ubuntu 22.04 已安装 Go 1.18.1 / Rust 1.75.0 并通过 hello world 构建运行；Windows 原生工具链仍缺。spike 尚未执行，不得把预检当作语言选型结果。
+2026-12-17 初次部分 spike：Go 1.18.1 与 Rust 1.75.0 在 WSL 对审批状态机、两节点证据链、隔离诚实性三项语料均 PASS，且哈希一致；`report=not-run`，SQLite、Windows 原生构建与成本测量未完成。严格检查因此未通过，ADR 仍为 Proposed，不选语言。
 
 ## Consequences
 
