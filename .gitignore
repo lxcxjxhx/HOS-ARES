@@ -44,3 +44,8 @@ exe.err.log
 /hos_ares.egg-info/
 /ci*.log
 /ci*.txt
+
+# G6 语言 spike 构建产物
+/spikes/rust/target/
+/spikes/go/spike
+/spikes/go/spike.exe

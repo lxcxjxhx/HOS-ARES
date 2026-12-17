@@ -72,6 +72,12 @@ def test_approval_flow_corpus_matches_reference(tmp_path: Path) -> None:
     assert got == data["expected_rows"]
 
 
+def test_capsule_payload_fixtures_match_reference() -> None:
+    for body, name in (("a", "capsule-a.payload.json"), ("b", "capsule-b.payload.json")):
+        fixture: Any = json.loads((CORPUS / "fixtures" / name).read_text(encoding="utf-8"))
+        assert fixture == capsule(probe_body=body).hash_payload()
+
+
 def test_capsule_chain_corpus_matches_reference() -> None:
     data = _load("capsule-chain-v1.json")
     caps = [capsule(probe_body=str(body)) for body in data["probe_bodies"]]

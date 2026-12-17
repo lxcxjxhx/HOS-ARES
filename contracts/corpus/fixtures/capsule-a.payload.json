@@ -1,0 +1,185 @@
+{
+  "assertion": {
+    "expected": {
+      "control_status": [
+        401,
+        403
+      ],
+      "probe_status": [
+        200,
+        204
+      ]
+    },
+    "fingerprint": {
+      "control_denied": true,
+      "probe_body_eq_baseline": true
+    },
+    "kind": "cross_account",
+    "observed": {
+      "control_status": 403,
+      "probe_status": 200
+    },
+    "statement": "secondary 账号读取 primary 拥有资源成功(200)，且对照资源被拒(403)"
+  },
+  "capsule_version": "1.1",
+  "chain": {
+    "prev_sha256": null
+  },
+  "confidence": 0.95,
+  "confidence_rule": "double_condition_satisfied",
+  "created_at": "2026-11-01T02:14:07Z",
+  "env": {
+    "clock": {
+      "t0": 1761966847,
+      "t1": 1761966849,
+      "timezone": "UTC"
+    },
+    "egress": {
+      "mode": "whitelist",
+      "proxy": null
+    },
+    "image_digest": "dd11",
+    "profile_hash": "h-7ce4",
+    "profile_name": "demo-a",
+    "runner_id": "worker-2@host-abc",
+    "sandbox_overridden": false
+  },
+  "finding_id": "01JAB0000000000000000000",
+  "oracle": {
+    "cwe": "CWE-639",
+    "id": "idor_cross_account",
+    "params_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "version": "1.0.0"
+  },
+  "redaction": {
+    "fields": [],
+    "policy": "pii-min",
+    "secrets_in_vault": []
+  },
+  "route": {
+    "confidence": 0.9,
+    "discovery_evidence_ids": [
+      "ev_5c1a",
+      "ev_9d33"
+    ],
+    "ref": "route://contract/79e26351e52dfdd4",
+    "resolved_at": "2026-11-01T02:13:58Z",
+    "resolver_version": "1.0.0",
+    "routeset_sha256": "f4d329a2db0257d171f227794158b2262ee72d0e6993e95d8eb90b5e5c3c898b",
+    "source": "contract",
+    "sources_all": [
+      "contract"
+    ],
+    "template_sha256": "912314523db60bb8c3d06368a4169b6cdee74974dac833aae3a7c51b1ad9bfb2",
+    "ttl_s": 900
+  },
+  "route_strength": "contract",
+  "steps": [
+    {
+      "account": "primary",
+      "elapsed_ms": 37,
+      "err": null,
+      "n": 1,
+      "note": null,
+      "peer_ip": "203.0.113.10",
+      "peer_ip_sha256": "631f08140b24b7274d12df3c37a1a80ce5876dafd7007d772e0114fddf88b682",
+      "request": {
+        "body": null,
+        "body_sha256": null,
+        "headers": {
+          "Accept": "application/json",
+          "Cookie": "<redacted>"
+        },
+        "method": "GET",
+        "path_rendered_sha256": "b8ad360f4413a97916c9bbff61311ba7be5301f834b20c43c956a44c4b431c63"
+      },
+      "response": {
+        "body_excerpt_b64": null,
+        "body_sha256": "ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb",
+        "content_type": "application/json",
+        "excerpt_truncated": false,
+        "headers": {},
+        "length": 1,
+        "persisted_ref": null,
+        "persisted_size": null,
+        "return_code_semantics": "ok",
+        "status": 200
+      },
+      "role": "baseline",
+      "route_ref": "route://contract/79e26351e52dfdd4"
+    },
+    {
+      "account": "secondary",
+      "elapsed_ms": 41,
+      "err": null,
+      "n": 2,
+      "note": null,
+      "peer_ip": "203.0.113.10",
+      "peer_ip_sha256": "631f08140b24b7274d12df3c37a1a80ce5876dafd7007d772e0114fddf88b682",
+      "request": {
+        "body": null,
+        "body_sha256": null,
+        "headers": {
+          "Cookie": "<redacted>"
+        },
+        "method": "GET",
+        "path_rendered_sha256": "b8ad360f4413a97916c9bbff61311ba7be5301f834b20c43c956a44c4b431c63"
+      },
+      "response": {
+        "body_excerpt_b64": null,
+        "body_sha256": "ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb",
+        "content_type": "application/json",
+        "excerpt_truncated": false,
+        "headers": {},
+        "length": 1,
+        "persisted_ref": null,
+        "persisted_size": null,
+        "return_code_semantics": "ok",
+        "status": 200
+      },
+      "role": "probe",
+      "route_ref": "route://contract/79e26351e52dfdd4"
+    },
+    {
+      "account": "secondary",
+      "elapsed_ms": 33,
+      "err": null,
+      "n": 3,
+      "note": "对照：访问自己无权拥有的资源应被拒绝",
+      "peer_ip": "203.0.113.10",
+      "peer_ip_sha256": "631f08140b24b7274d12df3c37a1a80ce5876dafd7007d772e0114fddf88b682",
+      "request": {
+        "body": null,
+        "body_sha256": null,
+        "headers": {
+          "Cookie": "<redacted>"
+        },
+        "method": "GET",
+        "path_rendered_sha256": "1975762c596065c3bf5cf9ef6bea1c8a52bf3f9c248d665dc435e1f77d940a46"
+      },
+      "response": {
+        "body_excerpt_b64": null,
+        "body_sha256": "62d6c2330036f64bcf71b95791743d6c77c38e0d7c8cbedcbc525c77c57cf0ee",
+        "content_type": "application/json",
+        "excerpt_truncated": false,
+        "headers": {},
+        "length": 6,
+        "persisted_ref": null,
+        "persisted_size": null,
+        "return_code_semantics": "ok",
+        "status": 403
+      },
+      "role": "control",
+      "route_ref": "route://contract/79e26351e52dfdd4"
+    }
+  ],
+  "target": {
+    "asset_id": "web-01",
+    "frame_method": "GET",
+    "host_key": "host_a",
+    "resolved_ip": "203.0.113.10",
+    "template_sha256": "912314523db60bb8c3d06368a4169b6cdee74974dac833aae3a7c51b1ad9bfb2",
+    "userinfo_rejected": true
+  },
+  "verdict": "VERIFIED"
+}
