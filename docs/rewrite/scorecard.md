@@ -1,7 +1,8 @@
 # G6 Go/Rust Spike 原始测量
 
 > 日期：2026-12-17。环境：WSL Ubuntu 22.04.5 LTS amd64；Go 1.18.1、Rust 1.75.0（发行版预检版本）。
-> 这些是 spike 原始数据，不是最终评分，也不构成语言选型结论。
+> 本页是 G6 spike 原始测量与评分依据；最终评分与 ADR-0002 决策见末尾（B637）。
+> 原始测量对象为 B635 时点版本（report manifest 计算加入前）；B636 增加 manifest 计算后未重跑对称基准，评分中的构建/体积数字按此边界解读。
 
 ## 测量命令
 
@@ -27,13 +28,19 @@ cargo build --release --quiet                   # CARGO_TARGET_DIR 清空，crat
 
 说明：构建缓存状态并不完全对称（Go 清了 GOCACHE，Cargo 保留已缓存的 crate 源但清空 target），因此构建耗时不可直接当作最终发布基准。两份实现都只覆盖当前最小语料，未包含完整报告渲染、HTTP/容器适配和完整产品模块。
 
-## 评分表状态
+## 最终评分与决策（B637）
 
-`docs/rewrite/spike-plan.md` 的五维评分表**尚未填写最终分值**；语言选择仍保持 `docs/adr/0002-rewrite-language-choice.md` 的 Proposed 状态。缺少的最终证据：
+评分范围是基于当前 spike 证据的产品评审判断，不是纯基准测试；Go/Rust 都通过硬门：四组语料、审批与证据安全不变量、SQLite 落库、report manifest，以及可重复单二进制构建与依赖锁记录。
 
-- Markdown/SARIF 的完整报告渲染（manifest 哈希已按 `report-manifest-input-v1.json` 与 Python 参考对齐）；
-- Windows 原生构建/运行与安装交付验证（Go 仅做交叉编译，Rust 目标未装）；
-- 正式稳定工具链版本下的对称构建基准；
-- HTTP、容器执行器、并发与错误恢复的候选用例。
+| 维度 | 权重 | Go | Rust | 依据 |
+|---|---:|---:|---:|---|
+| 语料与合同兼容 | 35 | 35 | 35 | 四组 corpus + manifest + SQLite 均通过 |
+| 安全不变量表达 | 20 | 15 | 18 | Go 依赖错误返回与测试纪律；Rust 所有权/Result/枚举更能降低非法状态 |
+| 构建与单文件交付 | 15 | 14 | 10 | Go 单二进制、7.08 MB、Windows amd64 交叉构建成功；Rust 15.59 MB、Windows target 不可用、构建 30.16s |
+| 开发与排障成本 | 15 | 14 | 10 | Go 工具链和团队上手更简单；Rust 类型/生命周期学习与依赖成本更高 |
+| 生态与长期维护 | 15 | 14 | 13 | 两者生态成熟；Go 标准库与网络/并发适配更直接，Rust 异步与 feature 复杂度更高 |
+| **总分** | **100** | **92** | **86** | **Go 胜出 6 分** |
 
-在这些项完成前，不将原始速度或二进制大小当作语言胜负依据。
+按 `spike-plan.md` 规则，差距超过 5 分时按总分选择，因此 ADR-0002 接受 **Go 为唯一重写主语言**；Rust 不进入双语言维护，保留 spike 作历史对照。迁移采用 strangler 并行迁移，见 [`go-strangler-plan.md`](go-strangler-plan.md)。
+
+仍需在 Go 迁移阶段兑现、但不再阻塞语言决策的门：Markdown/SARIF 完整渲染、Windows 原生构建/运行/安装、正式稳定 Go 工具链对称基准、HTTP/容器/并发适配与两个 release 的合同双跑。当前环境仅完成 Go 交叉构建，不能视为 Windows 原生交付已经通过。

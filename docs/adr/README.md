@@ -7,7 +7,7 @@
 | ADR | Title | Status | Date |
 |---|---|---|---|
 | [0001](0001-stabilize-python-before-rewrite.md) | 先完成 Python 老版本收口，再启动 Rust/Go 重写 | Accepted | 2026-12-16 |
-| [0002](0002-rewrite-language-choice.md) | Rust/Go 重写语言与迁移策略 | Proposed | 2026-12-16 |
+| [0002](0002-rewrite-language-choice.md) | Rust/Go 重写语言与迁移策略 | Accepted（Go） | 2026-12-17 |
 
 ## 流程
 
