@@ -29,8 +29,8 @@
 
 1. [x] 审批状态机与 SQLite 持久化（B639：默认拒绝、自批拒绝、impact 保留、人工批准、TTL 过期；Windows exe 实测）。
 2. [x] capsule 规范化 JSON、自哈希、两节点链与篡改检测（B640：`capsule seal/verify/verify-chain`，哈希与 corpus 一致，Windows exe 实测）。
-3. [ ] 执行隔离诚实性（`container`/`job-object`/未知，失败不冒充隔离）；
-4. [ ] 上述模块的 Go 合同测试读取同一套 `contracts/corpus/`（当前已有 approval/capsule 的单测，完整对照 harness 仍需补齐）。
+3. [ ] 执行隔离诚实性（`container`/`job-object`/未知，失败不冒充隔离）——B641 已做 local（`isolation=""`）、容器运行时可用才报告 `container`、运行时不可用/Job Object 未实现时失败关闭；真实 Windows Job Object 与容器运行时集成测试仍待补。
+4. [ ] 上述模块的 Go 合同测试读取同一套 `contracts/corpus/`（当前已有 approval/capsule/executor 的单测，完整对照 harness 仍需补齐）。
 
 退出条件：安全语料全部通过；旧库兼容与回滚测试通过；错误码/拒绝路径与 Python 一致。
 

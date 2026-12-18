@@ -52,3 +52,15 @@ CGO_ENABLED=1 GOOS=windows GOARCH=amd64 CC=x86_64-w64-mingw32-gcc \
 ```
 
 `verify-chain` 校验每个自哈希、首节点全零前驱、相邻节点 `prev_sha256` 等于前一节点 `self_sha256`；篡改任一字段或断链返回 exit 1。
+
+## 执行隔离命令
+
+```powershell
+# 本地进程：明确报告 isolation=""（不冒充容器或隔离档位）
+.\out\hos-ares-go.exe exec --tier local --json -- cmd /c echo exec-ok
+
+# 容器：只有真实容器运行时返回进程退出码时才报告 isolation="container"
+.\out\hos-ares-go.exe exec --tier container --image <IMAGE> --json -- <COMMAND>
+```
+
+当前 `--tier job-object` 会失败关闭并返回 `JobObjectIsolationUnavailable`（Windows Job Object 尚未实现，不能冒充隔离）。容器运行时不可用时返回 `ContainerIsolationUnavailable` 且 `isolation=""`；本地子进程退出码原样返回，容器运行路径使用 `--network=none`。
