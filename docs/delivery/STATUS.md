@@ -1,6 +1,6 @@
 # HOS-ARES 状态总账
 
-> **最后更新**：2026-12-18（最新 B640；ledger-check 639 个唯一批次）。这份文件不带日期后缀——它随仓库一起演进，历史快照看 git log 或 `docs/delivery/final-acceptance-*.md`。
+> **最后更新**：2026-12-18（最新 B641；ledger-check 640 个唯一批次）。这份文件不带日期后缀——它随仓库一起演进，历史快照看 git log 或 `docs/delivery/final-acceptance-*.md`。
 
 一句话：**判定内核、三支柱、交付形态、界面与成片都已闭合且有证据；22 项对标 ✅22 / ◐0 / ❌0。**
 
