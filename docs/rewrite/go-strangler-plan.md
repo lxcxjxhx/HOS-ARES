@@ -30,7 +30,7 @@
 3. [x] 执行隔离诚实性（`container`/`job-object`/未知，失败不冒充隔离）——B641 local/容器 fail-closed；B643 Windows 真实 Job Object（KILL_ON_JOB_CLOSE）实现并原生实测，非 Windows fail-closed；真实容器运行时集成测试仍未在本地执行，但不可用时不会报告 container。
 4. [x] 上述模块的 Go 合同测试读取同一套 `contracts/corpus/`（B642：`selfcheck` 对照 harness；单测覆盖 approval/capsule/executor）。
 
-退出条件：安全语料全部通过；旧库兼容与回滚测试通过；错误码/拒绝路径与 Python 一致。
+退出条件：安全语料全部通过；旧库兼容与回滚测试通过；错误码/拒绝路径与 Python 一致。**阶段 1 于 B644 关闭**：`selfcheck` 通过；`scripts/check_go_sqlite_compat.py` 验证 Python↔Go SQLite 双向读写/更新；Go 审批错误码与拒绝路径与 Python 语料一致；真实容器运行时集成测试留作阶段 2 适配器验收项。下一步进入阶段 2（报告与适配器）。
 
 ### 阶段 2：报告与适配器
 

@@ -62,6 +62,12 @@ jobs:
           cd go
           CGO_ENABLED=1 GOOS=windows GOARCH=amd64 CC=x86_64-w64-mingw32-gcc go build -o ../out/hos-ares-go.exe ./cmd/hos-ares
           go run ./cmd/hos-ares doctor --json --corpus ../contracts/corpus
+      - name: 校验 Python/Go SQLite 审批库双向兼容
+        run: |
+          cd go
+          go build -o ../out/hos-ares-go ./cmd/hos-ares
+          cd ..
+          python3 scripts/check_go_sqlite_compat.py --go-bin out/hos-ares-go
 
   tests:
     runs-on: windows-latest

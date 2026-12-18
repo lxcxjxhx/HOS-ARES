@@ -72,3 +72,11 @@ Windows 上 `--tier job-object` 使用真实 Job Object（`JOB_OBJECT_LIMIT_KILL
 ```
 
 `selfcheck` 在同一份 corpus 上检查 doctor、审批状态流与规范化 SQLite 行、两节点 capsule 链与篡改检测、隔离诚实性语料；全部通过返回 exit 0，任一失败返回 exit 1。它是阶段 0 的 Go 对照 harness，可在 CI 或部署前直接运行。
+
+Python/Go SQLite 审批库双向兼容检查：
+
+```powershell
+python scripts\check_go_sqlite_compat.py --go-bin out\hos-ares-go.exe
+```
+
+脚本用 Python 建库写入待批行 → Go 读取/审批 → Python 重读；再 Go 建库写入待批 → Python 读取/更新 → Go 重读，输出 `cross-sqlite-compat: PASS`。

@@ -15,6 +15,7 @@ Internal release identifiers use `R<release:02>F<feature:02>SP<servicepack:02>`
 
 ### Added
 
+- Python/Go SQLite approvals compatibility check (`scripts/check_go_sqlite_compat.py`): both directions create/read/update rows and compare the same schema; wired into the Go CI job, closing phase 1 of the Go strangler plan (B644).
 - Go `selfcheck` contract harness (B642): runs doctor, approval flow/normalized SQLite rows, capsule chain/tamper detection and isolation-honesty corpus checks in one command; closes phase 0 of the Go strangler plan.
 - Go Windows Job Object execution tier: real `CreateJobObjectW`/`SetInformationJobObject`/`AssignProcessToJobObject` with kill-on-close and suspended-start resume, Windows exe verified normal/nonzero/timeout paths; non-Windows fails closed (B643).
 - Go execution CLI (`hos-ares exec --tier local|container|job-object`): local processes report no isolation, container reports `container` only when a real runtime returns an exit code, unavailable runtime/Job Object fails closed (B641).
