@@ -37,7 +37,7 @@ func runExec(args []string) int {
 	case "container":
 		result = executor.Container(timeout, *runtime, *image, command)
 	case "job-object":
-		result = executor.Result{ExitCode: 1, Isolation: "", Error: "JobObjectIsolationUnavailable"}
+		result = executor.JobObject(timeout, command)
 	default:
 		fmt.Fprintf(os.Stderr, "unknown tier: %s\n", *tier)
 		return 2
