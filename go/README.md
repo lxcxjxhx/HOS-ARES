@@ -63,7 +63,7 @@ CGO_ENABLED=1 GOOS=windows GOARCH=amd64 CC=x86_64-w64-mingw32-gcc \
 .\out\hos-ares-go.exe exec --tier container --image <IMAGE> --json -- <COMMAND>
 ```
 
-当前 `--tier job-object` 会失败关闭并返回 `JobObjectIsolationUnavailable`（Windows Job Object 尚未实现，不能冒充隔离）。容器运行时不可用时返回 `ContainerIsolationUnavailable` 且 `isolation=""`；本地子进程退出码原样返回，容器运行路径使用 `--network=none`。
+Windows 上 `--tier job-object` 使用真实 Job Object（`JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE`，进程挂起后分配并恢复）；只有成功分配并运行才报告 `isolation="job-object"`。非 Windows 上该档位失败关闭并返回 `JobObjectIsolationUnavailable`。容器运行时不可用时返回 `ContainerIsolationUnavailable` 且 `isolation=""`；本地子进程退出码原样返回，容器运行路径使用 `--network=none`。
 
 ## 自检对照
 
