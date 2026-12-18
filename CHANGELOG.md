@@ -9,6 +9,10 @@ Internal release identifiers use `R<release:02>F<feature:02>SP<servicepack:02>`
 
 ## [Unreleased]
 
+### Changed
+
+- G6 language decision: ADR-0002 accepted Go (score 92 vs Rust 86); Rust spike remains historical only, and migration follows the strangler plan without a new product implementation yet.
+
 ### Added
 
 - G6 report manifest contract fixture and Go/Rust manifest hash verification; both candidates match the Python reference sections/files/report_sha256/manifest_sha256.

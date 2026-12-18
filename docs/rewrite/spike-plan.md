@@ -1,7 +1,7 @@
 # Rust/Go 重写 Spike 计划（G6）
 
 > 依据：`docs/adr/0001-stabilize-python-before-rewrite.md`、`docs/adr/0002-rewrite-language-choice.md`、`plan-hos-ares/H34-技术栈收口与重写门禁.md`。
-> 状态：计划已写；2026-12-17 本机 Windows 与 WSL 均未检出 `go` / `rustc` / `cargo`，spike 尚未执行。工具链版本必须在执行记录中写明，不预填结果。
+> 状态：已完成并归档（2026-12-17 B637，基于实测结果 ADR-0002 更新为 Accepted：Go）。初始检查时本机 Windows 与 WSL 未检出工具链，后续在 WSL 安装预检版本并完成最小内核 spike；实际版本与结果见工具链预检和 scorecard，不预填未跑结果。
 
 ## 1. 目的与边界
 
@@ -101,4 +101,4 @@ python scripts/check_spike_results.py \
 
 已记录原始测量于 [`scorecard.md`](scorecard.md)：Go 构建 49.43s / 运行中位 0.06s / RSS 5,688 KB，Rust 构建 30.16s / 运行中位 0.08s / RSS 4,436 KB；Go Windows 交叉构建成功，Rust Windows 目标未安装。缓存状态不完全对称，仍是预检工具链，不能据此决定语言。
 
-report manifest 已按 `report-manifest-input-v1.json` 与 Python 参考对齐（sections/files/report_sha256/manifest_sha256 全部一致）；仍未完成：Markdown/SARIF 完整渲染、Windows 原生 Rust 构建、正式工具链对称基准、HTTP/容器/并发适配与最终评分；ADR-0002 仍为 Proposed。
+report manifest 已按 `report-manifest-input-v1.json` 与 Python 参考对齐（sections/files/report_sha256/manifest_sha256 全部一致）。最终评分 Go 92 / Rust 86，ADR-0002 已接受 Go 并采用 strangler 迁移；Markdown/SARIF 完整渲染、Windows 原生 Rust 构建、正式工具链对称基准、HTTP/容器/并发适配转为 Go 迁移阶段验收项。
