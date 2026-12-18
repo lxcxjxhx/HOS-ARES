@@ -64,3 +64,11 @@ CGO_ENABLED=1 GOOS=windows GOARCH=amd64 CC=x86_64-w64-mingw32-gcc \
 ```
 
 当前 `--tier job-object` 会失败关闭并返回 `JobObjectIsolationUnavailable`（Windows Job Object 尚未实现，不能冒充隔离）。容器运行时不可用时返回 `ContainerIsolationUnavailable` 且 `isolation=""`；本地子进程退出码原样返回，容器运行路径使用 `--network=none`。
+
+## 自检对照
+
+```powershell
+.\out\hos-ares-go.exe selfcheck --json --corpus contracts\corpus
+```
+
+`selfcheck` 在同一份 corpus 上检查 doctor、审批状态流与规范化 SQLite 行、两节点 capsule 链与篡改检测、隔离诚实性语料；全部通过返回 exit 0，任一失败返回 exit 1。它是阶段 0 的 Go 对照 harness，可在 CI 或部署前直接运行。

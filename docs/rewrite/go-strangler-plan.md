@@ -17,11 +17,9 @@
 
 - [x] 建立产品 Go 模块目录、`go test`、Linux/Windows 构建命令（B638，`go/`；CI Go job）。
 - [x] 实现只读 `doctor` 最小壳，输出匹配已冻结 CLI JSON 合同（B638，Windows exe 实测 schema PASS）。
-- [ ] 建立对照 harness：Go 输出与 Python oracle/`contracts/corpus/` 做逐字段比较；失败保留原始输出，不用 Python 兜底掩盖。
+- [x] 建立对照 harness：Go 输出与 `contracts/corpus/` 做逐字段比较（B642：`hos-ares selfcheck` 覆盖 doctor/审批/capsule/隔离诚实性；Windows exe 实测 exit 0/1）；失败保留原始输出，不用 Python 兜底掩盖。
 
-退出条件：Go 空壳能在 Linux/Windows 构建；合同对照 harness 可执行；默认入口不切换（当前仅完成 doctor 壳，对照 harness 未完成，阶段 0 未关闭）。
-
-补充：B639 已开始阶段 1 的第一项（SQLite 审批命令，Windows exe 实测 `PENDING/REJECTED/APPROVED` 与 schema），但不改变阶段 0 的未关闭状态。
+退出条件：Go 空壳能在 Linux/Windows 构建；合同对照 harness 可执行；默认入口不切换。**阶段 0 于 B642 关闭**；阶段 1 进行中。
 
 ### 阶段 1：安全不变量内核
 
@@ -30,7 +28,7 @@
 1. [x] 审批状态机与 SQLite 持久化（B639：默认拒绝、自批拒绝、impact 保留、人工批准、TTL 过期；Windows exe 实测）。
 2. [x] capsule 规范化 JSON、自哈希、两节点链与篡改检测（B640：`capsule seal/verify/verify-chain`，哈希与 corpus 一致，Windows exe 实测）。
 3. [ ] 执行隔离诚实性（`container`/`job-object`/未知，失败不冒充隔离）——B641 已做 local（`isolation=""`）、容器运行时可用才报告 `container`、运行时不可用/Job Object 未实现时失败关闭；真实 Windows Job Object 与容器运行时集成测试仍待补。
-4. [ ] 上述模块的 Go 合同测试读取同一套 `contracts/corpus/`（当前已有 approval/capsule/executor 的单测，完整对照 harness 仍需补齐）。
+4. [x] 上述模块的 Go 合同测试读取同一套 `contracts/corpus/`（B642：`selfcheck` 对照 harness；单测覆盖 approval/capsule/executor）。
 
 退出条件：安全语料全部通过；旧库兼容与回滚测试通过；错误码/拒绝路径与 Python 一致。
 

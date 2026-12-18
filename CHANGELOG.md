@@ -15,6 +15,7 @@ Internal release identifiers use `R<release:02>F<feature:02>SP<servicepack:02>`
 
 ### Added
 
+- Go `selfcheck` contract harness (B642): runs doctor, approval flow/normalized SQLite rows, capsule chain/tamper detection and isolation-honesty corpus checks in one command; closes phase 0 of the Go strangler plan.
 - Go execution CLI (`hos-ares exec --tier local|container|job-object`): local processes report no isolation, container reports `container` only when a real runtime returns an exit code, unavailable runtime/Job Object fails closed (B641).
 - Go capsule evidence CLI (`hos-ares capsule seal|verify|verify-chain`): canonical JSON, self SHA-256, two-node chain and tamper detection matching the compatibility corpus, verified on Windows exe (B640).
 - Go approval CLI (`hos-ares approval request|decide|list`) backed by SQLite (`approvals` schema), with default-deny, self-approval rejection persisted as `REJECTED/self_approval`, TTL expiry, reviewer approval and Windows exe verification (B639).
