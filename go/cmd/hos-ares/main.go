@@ -10,8 +10,17 @@ import (
 )
 
 func main() {
-	if len(os.Args) < 2 || os.Args[1] != "doctor" {
+	if len(os.Args) < 2 {
 		fmt.Fprintln(os.Stderr, "usage: hos-ares doctor [--json] [--corpus contracts/corpus]")
+		fmt.Fprintln(os.Stderr, "       hos-ares approval request|decide|list [flags]")
+		os.Exit(2)
+	}
+	if os.Args[1] == "approval" {
+		os.Exit(runApproval(os.Args[2:]))
+	}
+	if os.Args[1] != "doctor" {
+		fmt.Fprintln(os.Stderr, "usage: hos-ares doctor [--json] [--corpus contracts/corpus]")
+		fmt.Fprintln(os.Stderr, "       hos-ares approval request|decide|list [flags]")
 		os.Exit(2)
 	}
 	fs := flag.NewFlagSet("doctor", flag.ContinueOnError)
