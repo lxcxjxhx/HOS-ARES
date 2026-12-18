@@ -43,6 +43,24 @@ jobs:
             exit 1
           fi
 
+  go:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "stable"
+      - name: Go 合同测试
+        run: |
+          cd go
+          go test ./...
+      - name: 构建 Windows 单文件并做 doctor 冒烟
+        run: |
+          cd go
+          GOOS=windows GOARCH=amd64 go build -o ../out/hos-ares-go.exe ./cmd/hos-ares
+          go run ./cmd/hos-ares doctor --json --corpus ../contracts/corpus
+
   tests:
     runs-on: windows-latest
     timeout-minutes: 60
