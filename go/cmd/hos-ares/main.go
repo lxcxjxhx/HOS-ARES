@@ -15,6 +15,7 @@ func main() {
 		fmt.Fprintln(os.Stderr, "       hos-ares approval request|decide|list [flags]")
 		fmt.Fprintln(os.Stderr, "       hos-ares capsule seal|verify|verify-chain [flags]")
 		fmt.Fprintln(os.Stderr, "       hos-ares exec --tier local|container|job-object [flags] -- <command> [args...]")
+		fmt.Fprintln(os.Stderr, "       hos-ares selfcheck [--json] [--corpus contracts/corpus]")
 		os.Exit(2)
 	}
 	if os.Args[1] == "approval" {
@@ -26,11 +27,15 @@ func main() {
 	if os.Args[1] == "exec" {
 		os.Exit(runExec(os.Args[2:]))
 	}
+	if os.Args[1] == "selfcheck" {
+		os.Exit(runSelfcheck(os.Args[2:]))
+	}
 	if os.Args[1] != "doctor" {
 		fmt.Fprintln(os.Stderr, "usage: hos-ares doctor [--json] [--corpus contracts/corpus]")
 		fmt.Fprintln(os.Stderr, "       hos-ares approval request|decide|list [flags]")
 		fmt.Fprintln(os.Stderr, "       hos-ares capsule seal|verify|verify-chain [flags]")
 		fmt.Fprintln(os.Stderr, "       hos-ares exec --tier local|container|job-object [flags] -- <command> [args...]")
+		fmt.Fprintln(os.Stderr, "       hos-ares selfcheck [--json] [--corpus contracts/corpus]")
 		os.Exit(2)
 	}
 	fs := flag.NewFlagSet("doctor", flag.ContinueOnError)
