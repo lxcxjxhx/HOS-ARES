@@ -1,6 +1,6 @@
 # Go Strangler 迁移计划
 
-> 状态：计划已定，产品 Go 实现尚未开始。依据 ADR-0002（Accepted，B637）与 H34 G6。
+> 状态：阶段 0 进行中。B638 已交付 `go/` 产品模块与只读 `doctor`（CLI doctor JSON 合同、Windows exe 实测、CI Go job）；合同对照 harness 与后续阶段尚未开始。依据 ADR-0002（Accepted，B637）与 H34 G6。
 > 原则：Python 是行为 oracle；每个模块独立分支 + PR；未达 100% 合同兼容前不切默认入口；不做 big-bang 重写。
 
 ## 1. 边界与固定门
@@ -15,11 +15,11 @@
 
 ### 阶段 0：Go 工程骨架与合同壳
 
-- 建立产品 Go 模块目录、稳定工具链记录、`go test`、Linux/Windows 构建命令。
-- 实现 `doctor` 或等价只读命令的最小壳，输出必须匹配已冻结 CLI JSON 合同。
-- 建立对照 harness：Go 输出与 Python oracle/`contracts/corpus/` 做逐字段比较；失败保留原始输出，不用 Python 兜底掩盖。
+- [x] 建立产品 Go 模块目录、`go test`、Linux/Windows 构建命令（B638，`go/`；CI Go job）。
+- [x] 实现只读 `doctor` 最小壳，输出匹配已冻结 CLI JSON 合同（B638，Windows exe 实测 schema PASS）。
+- [ ] 建立对照 harness：Go 输出与 Python oracle/`contracts/corpus/` 做逐字段比较；失败保留原始输出，不用 Python 兜底掩盖。
 
-退出条件：Go 空壳能在 Linux/Windows 构建；合同对照 harness 可执行；默认入口不切换。
+退出条件：Go 空壳能在 Linux/Windows 构建；合同对照 harness 可执行；默认入口不切换（当前仅完成 doctor 壳，对照 harness 未完成，阶段 0 未关闭）。
 
 ### 阶段 1：安全不变量内核
 
