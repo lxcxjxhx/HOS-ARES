@@ -27,10 +27,10 @@
 
 按顺序实现并双跑：
 
-1. 审批状态机与 SQLite 持久化（默认拒绝、自批拒绝、impact 保留、人工批准）；
-2. capsule 规范化 JSON、自哈希、两节点链与篡改检测；
-3. 执行隔离诚实性（`container`/`job-object`/未知，失败不冒充隔离）；
-4. 上述模块的 Go 合同测试读取同一套 `contracts/corpus/`。
+1. [x] 审批状态机与 SQLite 持久化（B639：默认拒绝、自批拒绝、impact 保留、人工批准、TTL 过期；Windows exe 实测）。
+2. [x] capsule 规范化 JSON、自哈希、两节点链与篡改检测（B640：`capsule seal/verify/verify-chain`，哈希与 corpus 一致，Windows exe 实测）。
+3. [ ] 执行隔离诚实性（`container`/`job-object`/未知，失败不冒充隔离）；
+4. [ ] 上述模块的 Go 合同测试读取同一套 `contracts/corpus/`（当前已有 approval/capsule 的单测，完整对照 harness 仍需补齐）。
 
 退出条件：安全语料全部通过；旧库兼容与回滚测试通过；错误码/拒绝路径与 Python 一致。
 

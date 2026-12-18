@@ -39,3 +39,16 @@ CGO_ENABLED=1 GOOS=windows GOARCH=amd64 CC=x86_64-w64-mingw32-gcc \
 ```
 
 行为：无审批门返回 `NoApprovalGate`；首次申请返回 `ApprovalRequired` 并写入 `PENDING`；自批返回 `PermissionError` 且数据库行落为 `REJECTED/self_approval`；人工批准后行更新为 `APPROVED`；审批行符合 `contracts/approval-record-v1.schema.json`。退出码：`0` 成功、`1` 业务拒绝/审批未通过、`2` 用法错误。
+
+## 证据链命令
+
+```powershell
+# 规范化 JSON + SHA-256 自哈希；prev 省略时保留已有链前驱或使用全零创世值
+.\out\hos-ares-go.exe capsule seal --file contracts\corpus\fixtures\capsule-a.payload.json `
+  --prev 0000000000000000000000000000000000000000000000000000000000000000 --out out\capsule-a.sealed.json --json
+
+.\out\hos-ares-go.exe capsule verify --file out\capsule-a.sealed.json --json
+.\out\hos-ares-go.exe capsule verify-chain --files out\capsule-a.sealed.json,out\capsule-b.sealed.json --json
+```
+
+`verify-chain` 校验每个自哈希、首节点全零前驱、相邻节点 `prev_sha256` 等于前一节点 `self_sha256`；篡改任一字段或断链返回 exit 1。
