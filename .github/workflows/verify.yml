@@ -51,6 +51,8 @@ jobs:
       - uses: actions/setup-go@v5
         with:
           go-version: "stable"
+      - name: 安装 MinGW（Windows 交叉构建 SQLite）
+        run: sudo apt-get update && sudo apt-get install -y gcc-mingw-w64-x86-64
       - name: Go 合同测试
         run: |
           cd go
@@ -58,7 +60,7 @@ jobs:
       - name: 构建 Windows 单文件并做 doctor 冒烟
         run: |
           cd go
-          GOOS=windows GOARCH=amd64 go build -o ../out/hos-ares-go.exe ./cmd/hos-ares
+          CGO_ENABLED=1 GOOS=windows GOARCH=amd64 CC=x86_64-w64-mingw32-gcc go build -o ../out/hos-ares-go.exe ./cmd/hos-ares
           go run ./cmd/hos-ares doctor --json --corpus ../contracts/corpus
 
   tests:

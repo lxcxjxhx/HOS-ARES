@@ -21,6 +21,8 @@
 
 退出条件：Go 空壳能在 Linux/Windows 构建；合同对照 harness 可执行；默认入口不切换（当前仅完成 doctor 壳，对照 harness 未完成，阶段 0 未关闭）。
 
+补充：B639 已开始阶段 1 的第一项（SQLite 审批命令，Windows exe 实测 `PENDING/REJECTED/APPROVED` 与 schema），但不改变阶段 0 的未关闭状态。
+
 ### 阶段 1：安全不变量内核
 
 按顺序实现并双跑：
