@@ -15,6 +15,7 @@ Internal release identifiers use `R<release:02>F<feature:02>SP<servicepack:02>`
 
 ### Added
 
+- Go capsule evidence CLI (`hos-ares capsule seal|verify|verify-chain`): canonical JSON, self SHA-256, two-node chain and tamper detection matching the compatibility corpus, verified on Windows exe (B640).
 - Go approval CLI (`hos-ares approval request|decide|list`) backed by SQLite (`approvals` schema), with default-deny, self-approval rejection persisted as `REJECTED/self_approval`, TTL expiry, reviewer approval and Windows exe verification (B639).
 - Go phase 0 product module (`go/`) with runnable `doctor --json` command matching `cli-doctor-v1.schema.json`; Windows amd64 exe build and CI Go job added in B638.
 - G6 report manifest contract fixture and Go/Rust manifest hash verification; both candidates match the Python reference sections/files/report_sha256/manifest_sha256.
